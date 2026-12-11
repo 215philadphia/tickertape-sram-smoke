@@ -18,7 +18,7 @@
 
 Run `./run_tests.sh` (needs `ocamlfind` with `str`). CI runs it on every push (`.github/workflows/model.yaml`).
 
-RESTART matches spec v1.1 section 5 and the RTL: it keeps SCR (checked in main.ml). Known gaps: the model
+RESTART matches spec v1.1 section 5 and the RTL: it keeps SCR and empties the TX FIFO, zeroing its data register so a LOAD from the empty FIFO gives 0 (both checked in main.ml). Known gaps: the model
 has the `dir` register but not the pin modes that consume it, nor DONE/FLAG/TX_OVR/OUT_INIT; cycle alignment with the RTL's read-ahead is not cross-checked.
 Compiled UART TX/RX, SPI TX and half-duplex UART tables have been run on the chip RTL through the host port and
 decoded from the pins, the half-duplex one on a single PINMODE 3 wire with zero contention cycles (rtl harness
