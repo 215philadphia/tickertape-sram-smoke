@@ -150,8 +150,8 @@ program; the whole suite takes about a minute.
 ## Signoff status
 
 From [gds run #94](https://github.com/215philadphia/tickertape-sram-smoke/actions/runs/48698369601) on commit
-`945fbc8`, the last commit that changed the RTL or flow configuration (later commits change only documentation and
-the OCaml model); reports are on the `results-945fbc8-48705699426` branch published by the collector. Run #83
+`945fbc8`. No commit since has changed the RTL or the flow configuration (later commits change only documentation
+and the OCaml model), so this is the layout that will be submitted; reports are on the `results-945fbc8-48705699426` branch published by the collector. Run #83
 (commit `f2c31fb`) gave the same numbers. The RTL is unchanged from the earlier signoff runs (#28, #55, #73). Three flow changes since run #73 are described below: both SRAM
 macros are at orientation MX, each timing corner loads the matching SRAM timing library, and a second
 design-repair and global-route pass runs after hold fixing.
