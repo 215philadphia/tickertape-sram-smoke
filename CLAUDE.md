@@ -47,6 +47,12 @@ No fixed weighting. In order of emphasis on the page:
 
 ## Working rules for changes
 
+- **RTL freeze (since 2026-12-12, at `99ce942`):** do not change `src/` RTL, `info.yaml`, `src/config.json`, the
+  flow scripts or the workflows. Programs, tests, the OCaml model and documentation may change. One approved
+  exception (2026-12-12): the move to `tt-gds-action@ttihp27a` with the trimmed SRAM LEF (PR #25); once merged, its
+  run #102 is the signoff of record (the earlier one was run #94 on `945fbc8`, `ihp-cmos5l` flow). Any further
+  exception needs the author's explicit approval and a full gds + precheck + gl_test cycle.
+
 - Before changing `src/`, `info.yaml`, `src/config.json` or the workflows, check the change against the rules table.
 - After any RTL change, run `cd test && make -B` (cocotb), `cd model && ./run_tests.sh` (OCaml model and compiler) and `formal/run.sh` (formal proofs), and keep all three green. The proofs assume `P` is fixed while a core runs (see `formal/README.md`).
 - Never merge a change that breaks `gds`, `precheck` or `gl_test` on `main`.
