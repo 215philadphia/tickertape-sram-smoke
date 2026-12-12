@@ -509,3 +509,111 @@ async def test_compiled_jtag_idcode(dut):
         assert st & 0x02, "DONE not set"
         assert not st & 0x08, "RX_OVR: a byte was overwritten before the host read it"
         dut._log.info(f"IDCODE {value:#010x} read from TAP state {first}: {len(tgt.states) - 1} TCK pulses")
+
+
+def parity(v):
+    return bin(v).count("1") & 1
+
+
+class SwdTarget:
+    """An SW-DP written from ARM ADIv5, not from the program: SWDIO = uio[0] (bidirectional,
+    pulled up), SWCLK = uio[1]. On SWCLK's rising edge it samples SWDIO; after 50 or more
+    clocks high (line reset) and a low idle bit it accepts an 8-bit request (start, APnDP,
+    RnW, A[2:3], parity, stop, park). The next rising edge is the turnaround clock; just after it the
+    target drives ACK bit 0 (as ARM's CMSIS-DAP host expects: it reads that bit in the following low
+    phase), then the rest of the 3-bit ACK,
+    for an OK read the 32 data bits LSB first and their parity, and releases the line one
+    clock later. `answer` is 'ok', 'wait' or None (no target). Logs requests and every
+    cycle in which both ends drive SWDIO."""
+    def __init__(self, dut, regs, answer="ok"):
+        self.dut, self.regs, self.answer = dut, regs, answer
+        self.requests, self.contention, self.risings = [], 0, 0
+        self.task = cocotb.start_soon(self._run())
+
+    async def _run(self):
+        prev, ones, armed, req, queue, drive = 0, 0, False, None, None, None
+        while True:
+            await FallingEdge(self.dut.clk)
+            oe, out = int(self.dut.uio_oe.value), int(self.dut.uio_out.value)
+            host = out & 1 if oe & 1 else None
+            if host is not None and drive is not None:
+                self.contention += 1
+            line = host if host is not None else (drive if drive is not None else 1)
+            clk = out >> 1 & 1 if oe & 2 else prev
+            if clk and not prev:                                  # rising edge
+                self.risings += 1
+                if queue is not None:                             # responding: next bit, then release
+                    drive = queue.pop(0) if queue else None
+                    if not queue and drive is None:
+                        queue = None
+                else:
+                    ones = ones + 1 if line else 0
+                    if ones >= 50:
+                        armed, req = True, None
+                    elif req is not None:
+                        req.append(line)
+                        if len(req) == 8:
+                            start, apndp, rnw, a2, a3, par, stop, park = req
+                            ok = start == 1 and stop == 0 and park == 1 and par == (apndp ^ rnw ^ a2 ^ a3)
+                            self.requests.append((sum(b << i for i, b in enumerate(req)), ok))
+                            req = None
+                            if ok and armed and self.answer:
+                                ack = {"ok": [1, 0, 0], "wait": [0, 1, 0]}[self.answer]
+                                queue = list(ack)
+                                if self.answer == "ok" and rnw:
+                                    v = self.regs[(apndp, a2 | a3 << 1)]
+                                    queue += [v >> i & 1 for i in range(32)] + [parity(v)]
+                                queue.append(None)                # released at the clock after parity: turnaround
+                    elif armed and line == 1 and ones == 1:      # start bit after idle
+                        req = [1]
+            prev = clk
+            self.dut.uio_in.value = line
+
+
+async def swd_read(h, dut, request, target):
+    await run(h, 0)                                             # RESTART empties the TX FIFO, so push after it:
+    await h.xfer([0x30, request])                               # the request is LOADed after the 56-clock reset and idle
+    got = []
+    for _ in range(5):
+        for _ in range(30000):                                  # the 54-clock line reset alone takes ~8600 cycles at P=8
+            if bit(dut.uo_out, 6):
+                got.append((await h.xfer([0x50, 0]))[1])        # READ_SCR clears RX_VALID
+                break
+            await FallingEdge(dut.clk)
+        else:
+            break
+    await h.cycles(2000)                                        # 8 idle clocks after the last byte (~1300 cycles at P=8)
+    target.task.kill()
+    return got
+
+
+@cocotb.test()
+async def test_compiled_swd_read(dut):
+    """swd_read_dsl (a two-wire debug port with one bidirectional line, not designed for) on core 0,
+    P=8: SWDIO on a PINMODE 3 pin turned around by the program's dir bits, SWCLK push-pull. Reads
+    DPIDR and CTRL/STAT from an ADIv5 SW-DP model; a target answering WAIT and a missing target each
+    abort with FLAG and save nothing. No cycle with both ends driving SWDIO."""
+    h = await start(dut)
+    await load(h, 0, "swd_read_dsl", p=8, out_init=0b0001, pinmode=0b0111, cfg=0b10,   # SWDIO PINMODE 3, SWCLK push-pull, flag mode
+               inmap01=0x10 | (UIO | 0), done_state=PROGS["swd_read_dsl"]["names"].index("DONE"))
+    await h.wreg(IRQ_EN, 0x02)                                  # IRQ <- core 0 RX_VALID
+    regs = {(0, 0): 0x2BA01477, (0, 1): 0xF0000040}             # DPIDR (DP 0x0), CTRL/STAT (DP 0x4)
+    for request, key in ((0xA5, (0, 0)), (0x8D, (0, 1))):     # read DP 0x0, read DP 0x4 (start, RnW, A, parity, park)
+        tgt = SwdTarget(dut, regs)
+        got = await swd_read(h, dut, request, tgt)
+        value = sum(b << 8 * i for i, b in enumerate(got[:4]))
+        assert tgt.requests == [(request, True)], f"requests seen by the target: {tgt.requests}"
+        assert len(got) == 5 and value == regs[key], f"read {value:#010x} ({got}), expected {regs[key]:#010x}"
+        assert got[4] >> 7 == parity(value), "parity bit"
+        assert tgt.contention == 0, f"{tgt.contention} cycles with both ends driving SWDIO"
+        st = await status(h, 0)
+        assert st & 0x02 and not st & 0x10 and not st & 0x08, f"STATUS {st:#04x}: want DONE, no FLAG, no RX_OVR"
+        dut._log.info(f"SWD read {request:#04x} -> {value:#010x} in {tgt.risings} clocks")
+    for answer in ("wait", None):
+        tgt = SwdTarget(dut, regs, answer)
+        got = await swd_read(h, dut, 0xA5, tgt)
+        assert got == [], f"{answer}: saved {got} after a failed ACK"
+        assert tgt.contention == 0, f"{answer}: {tgt.contention} cycles with both ends driving SWDIO"
+        st = await status(h, 0)
+        assert st & 0x10 and st & 0x02, f"{answer}: STATUS {st:#04x}, want FLAG and DONE"
+        dut._log.info(f"SWD read with target answer {answer}: aborted with FLAG in {tgt.risings} clocks")
