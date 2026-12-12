@@ -41,6 +41,23 @@ below a threshold. test_ethernet.py runs parts of 10BASE-T Ethernet with a 40 MH
 transmitter and a frame-start detector. test_mii.py sends complete Ethernet frames as MII nibbles to a model of a PHY
 chip. Driving the line itself the chip cannot send a full frame; through a PHY chip it can (docs/ethernet.md).
 
+## Clock
+
+Timing is closed for a 50 MHz clock (`CLOCK_PERIOD` 20 ns), with 6.2 ns of worst setup slack across corners in the
+signoff run. Higher clocks have not been checked by the flow.
+
+On the Tiny Tapeout demo board the RP2350 generates the clock. Tiny Tapeout measured 60 MHz from it (120 MHz divided
+by 2) and a crystal error of +92 ppm on one board, according to the competition FAQ. The 50 MHz and 40 MHz clocks the
+tests use have not been measured on a board.
+
+What each program needs from the clock:
+
+- UART, SPI, I2C, PS/2 and Nano-Tick: any clock for which the table was compiled; bit times are counted in clock
+  cycles, so the error is the clock's own (UART RX is tested at ±1% baud error).
+- MII Ethernet (through a PHY chip): the chip clock may differ from the PHY's; the tests pass at ±1000 ppm.
+- 10BASE-T driven or received directly: exactly 40 MHz, and Ethernet allows about ±100 ppm. The competition FAQ
+  recommends a dedicated oscillator for that accuracy rather than the RP2350's clock.
+
 ## External hardware
 
 None required for the tests: the demo board's RP2350 can act as the SPI host. Protocol pins are uio[3:0] for
@@ -60,8 +77,8 @@ connected to a real device yet):
 | PS/2 receiver | DATA uio[0], CLK uio[1], both inputs; the chip only receives | A PS/2 keyboard or mouse uses 5 V open-collector lines: a **level shifter to 3.3 V and pull-ups** are needed. Untested on a real device |
 | Half-duplex UART | One wire on uio[0] in PINMODE 3 (driven only while transmitting) | Pull-up on the wire; the far end must release it when the chip transmits |
 | Ethernet MAC transmitter (both cores) | TXD[3:0] on uio[3:0], TX_EN on uio[4], TX_CLK in on ui_in[7] | **An Ethernet PHY board with an MII interface** (3.3 V, RJ45 and magnetics on the board), set to MII and 10 Mb/s. Untested on hardware: verified only against a model of the PHY in simulation |
-| 10BASE-T link pulses (both cores) | TD+ uio[4], TD- uio[5] (core 1) | **A 40 MHz project clock**; to reach a real line, a 10BASE-T transformer or magnetic jack, about 50 ohm in series with each pin, and a transmit filter. Untested on hardware: verified only in simulation |
+| 10BASE-T link pulses (both cores) | TD+ uio[4], TD- uio[5] (core 1) | **A 40 MHz clock from a dedicated oscillator** (see Clock); to reach a real line, a 10BASE-T transformer or magnetic jack, about 50 ohm in series with each pin, and a transmit filter. Untested on hardware: verified only in simulation |
 | 10BASE-T Manchester transmit (both cores) | TD+ uio[4], TD- uio[5] (core 1) | As for link pulses. Sends the preamble, SFD and up to 3 bytes, not a full frame |
-| 10BASE-T frame-start detector | Line in on ui_in[7]; start-of-frame pulse on uio[0]; the line passed through on uo_out[0] (direct) and uo_out[1] (synchronized) | **A 40 MHz project clock** and a line receiver (differential comparator with squelch, 100 ohm termination) turning the receive pair into a 3.3 V logic level. Untested on hardware |
+| 10BASE-T frame-start detector | Line in on ui_in[7]; start-of-frame pulse on uio[0]; the line passed through on uo_out[0] (direct) and uo_out[1] (synchronized) | **A 40 MHz clock from a dedicated oscillator** (see Clock) and a line receiver (differential comparator with squelch, 100 ohm termination) turning the receive pair into a 3.3 V logic level. Untested on hardware |
 | JTAG IDCODE reader | TCK uio[0], TMS uio[1], TDI uio[2] (push-pull); TDO in on uio[3] (INMAP) | A JTAG target at 3.3 V (or a level shifter); a 10-pin or 20-pin debug header to uio[3:0] and ground. Untested on hardware: verified against a TAP model in simulation |
 | Nano-Tick (both cores) | Prices in on uio[0] (UART); SPI order out on uio[6:4] (CS_n, SCK, MOSI) | USB-UART or the RP2350 as the price source; optional logic analyzer on uio[6:4] |
