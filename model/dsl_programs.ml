@@ -371,6 +371,83 @@ let jtag_idcode_dsl () =
         st "DONE" [] (fun _ -> hold ~out:(lo ()) "DONE") ] in
   { pname = "jtag_idcode_dsl"; start = "RST"; states; msb_first = false; terminals = ["DONE"] }
 
+(* ------------------------------------------------------------- SWD read *)
+(* An SWD host (ARM Debug Interface v5), a two-wire debug port with one
+   bidirectional data line, which the chip was not designed around. out[0] =
+   SWDIO on a PINMODE 3 pin (driven only in rows with dir[0] = 1, so `osel` can
+   put OBIT on it), out[1] = SWCLK; SWDIO is read back on IN0. out[3] raises FLAG
+   (flag mode) when the target does not answer OK.
+
+   The target samples SWDIO on SWCLK's rising edge and drives its bits just
+   after a rising edge; the host changes SWDIO while SWCLK is low and samples
+   the target's bits in the low phase, just before the next rising edge.
+
+   Sequence: line reset (54 clocks with SWDIO high), 2 idle clocks (low), the
+   8-bit request the host pushed into the TX FIFO (for example 0xA5 = read
+   DPIDR), one turnaround clock with SWDIO released, the 3-bit ACK checked
+   bit by bit (OK = 1, 0, 0; anything else raises FLAG, keeps clocking with SWDIO
+   released for the rest of the ACK and the turnaround, then idles), 32
+   data bits LSB first saved one byte at a time, the parity bit saved for the
+   host to check, one turnaround clock, then 8 idle clocks driving low.
+   Every row from the request's park bit to the end of the parity bit releases
+   SWDIO; the host drives it everywhere else. *)
+let swd_read_dsl () =
+  let io = 0b0001 and clk = 0b0010 and flg = 0b1000 in
+  let drv = 0b0001 in                                             (* dir[0]: the host drives SWDIO *)
+  let hw = 9 in                                                   (* half period: 10 cycles at P = 1 *)
+  let row ?(out = 0) ?(osel = 0) ~dir op next = { next; wait = hw; out; osel; op; dir } in
+  let lo_d ?(out = 0) op next = row ~out ~dir:drv op next in                 (* SWCLK low, driving *)
+  let hi_d ?(out = 0) ?(osel = 0) next = row ~out:(clk lor out) ~osel ~dir:drv Hold next in
+  let lo_r ?(out = 0) op next = row ~out ~dir:0 op next in                   (* SWCLK low, released *)
+  let hi_r next = row ~out:clk ~dir:0 Hold next in
+  (* line reset: 6 rounds of 9 clocks with SWDIO high; LOAD only refills the bit counter *)
+  let rst k = Printf.sprintf "R%dH" k and rstl k = Printf.sprintf "R%dL" k in
+  let reset = List.concat_map (fun k ->
+      let next = if k = 5 then "I0H" else rst (k + 1) in
+      [ st (rst k) [] (fun _ -> hi_d ~out:io (rstl k));
+        st (rstl k) [CntZero] (fun c ->
+            if c.(0) then (if k = 5 then lo_d Hold next else lo_d ~out:io Load next)
+            else lo_d ~out:io Shift (rst k)) ])
+      (List.init 6 Fun.id) in
+  let ack i ok next = [
+      st (Printf.sprintf "A%dL" i) [] (fun _ -> lo_r Hold (Printf.sprintf "A%dH" i));
+      (* the bit the target shows now decides: rising edge for the next bit, or abort *)
+      st (Printf.sprintf "A%dH" i) [In0] (fun c ->
+          if c.(0) = ok then hi_r next else lo_r ~out:flg Hold (Printf.sprintf "X%dH" (3 - i))) ] in
+  let data j next = [
+      st (Printf.sprintf "D%dLD" j) [] (fun _ -> lo_r Load (Printf.sprintf "D%dL" j));
+      (* low phase: sample this bit, or after the eighth save the byte *)
+      st (Printf.sprintf "D%dL" j) [CntZero] (fun c ->
+          if c.(0) then lo_r Save next else lo_r Shift (Printf.sprintf "D%dH" j));
+      st (Printf.sprintf "D%dH" j) [] (fun _ -> hi_r (Printf.sprintf "D%dL" j)) ] in
+  let states =
+    [ st "RST" [] (fun _ -> lo_d ~out:io Load (rst 0)) ] @ reset
+    @ [ (* two idle clocks with SWDIO low, then LOAD the request byte *)
+        st "I0H" [] (fun _ -> hi_d "I0L");
+        st "I0L" [] (fun _ -> lo_d Hold "I1H");
+        st "I1H" [] (fun _ -> hi_d "QLD");
+        st "QLD" [] (fun _ -> lo_d Load "QL");
+        (* request: each bit set at the falling edge (OBIT on SWDIO), sampled by the target on the rising edge *)
+        st "QL" [CntZero] (fun c ->
+            if c.(0) then lo_r Hold "TRH" else row ~osel:1 ~dir:drv Shift "QH");
+        st "QH" [] (fun _ -> hi_d ~osel:1 "QL");
+        st "TRH" [] (fun _ -> hi_r "A0L") ]                        (* turnaround: the target drives ACK after this edge *)
+    @ ack 0 true "A1L" @ ack 1 false "A2L" @ ack 2 false "D0LD"
+    @ data 0 "D1LD" @ data 1 "D2LD" @ data 2 "D3LD" @ data 3 "PL"
+    @ [ st "PL" [] (fun _ -> lo_r Shift "PH");                      (* sample the parity bit *)
+        st "PH" [] (fun _ -> hi_r "PSAV");                          (* turnaround: the target releases SWDIO *)
+        st "PSAV" [] (fun _ -> lo_d Save "ILD");                    (* host drives again; parity to SCR bit 7 *)
+        (* abort: the target still drives the rest of its ACK, then one turnaround
+           clock; keep clocking with SWDIO released until it has let go *)
+        st "X3H" [] (fun _ -> hi_r "X3L"); st "X3L" [] (fun _ -> lo_r Hold "X2H");
+        st "X2H" [] (fun _ -> hi_r "X2L"); st "X2L" [] (fun _ -> lo_r Hold "X1H");
+        st "X1H" [] (fun _ -> hi_r "ILD");
+        st "ILD" [] (fun _ -> lo_d Load "IL");
+        st "IL" [CntZero] (fun c -> if c.(0) then lo_d Hold "DONE" else lo_d Shift "IH");
+        st "IH" [] (fun _ -> hi_d "IL");
+        st "DONE" [] (fun _ -> lo_d Hold "DONE") ] in
+  { pname = "swd_read_dsl"; start = "RST"; states; msb_first = false; terminals = ["DONE"] }
+
 (* A wait field out of range. *)
 (* ------------------------------------------- half-duplex single-wire UART (v1.1) *)
 (* One wire: out[0] on a PINMODE 3 pin, read back through IN0. Send one request
