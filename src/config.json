@@ -14,6 +14,7 @@
   "LINTER_INCLUDE_PDK_MODELS": 1,
   "CLOCK_PORT": "clk",
   "// MACROS": "Variant B: sram0 at the exact Gate 0 position (432.0, 302.4); sram1 beside it at x=912.0 (63.36 um gap). 8x4 only. Both macros are MX: their signal pins are on the macro's y=0 edge, and MX turns that edge up toward the TT I/O pins on the die's top edge, so nets no longer wrap around the macro (R0 gave 21 max-cap violations on A_DOUT; sram0 alone at MX removed all of sram0's).",
+  "// MACROS lef": "The flow uses the IHP LEF minus its 32 Metal4 gap obstructions (y 39.085-45.205 um in each supply column), which have no metal in the GDS; written by tools/trim_sram_lef.py. Needed from LibreLane 3.1.0.dev6, whose IR-drop step reports our stripes crossing them as shorts.",
   "// MACROS lib": "Keys are matched against the corner names nom_typ_1p20V_25C, nom_fast_1p32V_m40C and nom_slow_1p08V_125C. The earlier keys nom_*, min_*, max_* made every corner load the typical SRAM library.",
   "MACROS": {
     "RM_IHPSG13_1P_256x32_c2_bm_bist": {
@@ -37,7 +38,7 @@
         "pdk_dir::libs.ref/sg13cmos5l_sram/gds/RM_IHPSG13_1P_256x32_c2_bm_bist.gds"
       ],
       "lef": [
-        "pdk_dir::libs.ref/sg13cmos5l_sram/lef/RM_IHPSG13_1P_256x32_c2_bm_bist.lef"
+        "dir::./RM_IHPSG13_1P_256x32_c2_bm_bist_flow.lef"
       ],
       "lib": {
         "*_typ_*": [
