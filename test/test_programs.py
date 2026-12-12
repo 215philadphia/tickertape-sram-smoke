@@ -617,3 +617,422 @@ async def test_compiled_swd_read(dut):
         st = await status(h, 0)
         assert st & 0x10 and st & 0x02, f"{answer}: STATUS {st:#04x}, want FLAG and DONE"
         dut._log.info(f"SWD read with target answer {answer}: aborted with FLAG in {tgt.risings} clocks")
+
+
+class SpiModeMonitor:
+    """SPI decoder for any mode, written from the mode definitions: CPOL is SCK's idle level, the
+    leading edge leaves it; CPHA 0 samples MOSI on the leading edge, CPHA 1 on the trailing edge.
+    Also logs protocol errors: SCK not at its idle level while CS is high or when CS falls, an edge
+    in the same cycle as CS falling, MOSI changing in the cycle of a sampling edge, and frames that
+    are not 16 edges per byte."""
+    def __init__(self, dut, mode, cs=2, sck=1, mosi=0):
+        self.dut, self.cpol, self.cpha = dut, mode >> 1, mode & 1
+        self.pins, self.frames, self.errors = (cs, sck, mosi), [], []
+        cocotb.start_soon(self._run())
+
+    async def _run(self):
+        cs_p, sck_p, mosi_p, bits, frame, edges = 1, self.cpol, 0, [], None, 0
+        while True:
+            await FallingEdge(self.dut.clk)
+            cs, sck, mosi = (bit(self.dut.uio_out, p) for p in self.pins)
+            if cs and sck != self.cpol:
+                self.errors.append("SCK not idle while CS high")
+            if cs_p == 1 and cs == 0:
+                frame, bits, edges = [], [], 0
+                if sck != self.cpol or sck_p != self.cpol:
+                    self.errors.append("edge when CS falls")
+            elif cs == 0 and sck != sck_p:
+                edges += 1
+                leading = sck_p == self.cpol
+                if leading == (self.cpha == 0):                 # the sampling edge
+                    if mosi != mosi_p:
+                        self.errors.append("MOSI changed at a sampling edge")
+                    bits.append(mosi)
+                    if len(bits) == 8:
+                        frame.append(int("".join(map(str, bits)), 2))
+                        bits = []
+            if cs == 1 and cs_p == 0 and frame is not None:
+                if edges != 16 * len(frame) or bits:
+                    self.errors.append(f"{edges} edges for {len(frame)} bytes")
+                self.frames.append(frame)
+                frame = None
+            cs_p, sck_p, mosi_p = cs, sck, mosi
+
+
+@cocotb.test()
+async def test_compiled_spi_modes(dut):
+    """spi_tx_dsl (mode 0) and spi_tx_m1..m3_dsl: one generator for all four SPI modes (5 states
+    each), each decoded by a monitor that knows only that mode's CPOL and CPHA and checks SCK idle
+    levels, 16 edges per byte with CS low, and MOSI stable at every sampling edge."""
+    h = await start(dut)
+    data = [0x00, 0xFF, 0x55, 0xAA, 0x81, 0x42]
+    for mode in range(4):
+        idle = (mode >> 1) << 1                                 # SCK is out[1]
+        await h.xfer([0x40, 0x00])                              # stop core 0 before loading
+        await load(h, 0, "spi_tx_dsl" if mode == 0 else f"spi_tx_m{mode}_dsl", p=4, out_init=0b100 | idle, pinmode=0b010101)
+        mon = SpiModeMonitor(dut, mode)
+        await run(h, 0)
+        for b in data:
+            await h.xfer([0x30, b])
+        await h.cycles(200)
+        assert [b for f in mon.frames for b in f] == data, f"mode {mode}: frames {mon.frames}"
+        assert not mon.errors, f"mode {mode}: {sorted(set(mon.errors))}"
+        dut._log.info(f"SPI mode {mode}: {len(mon.frames)} frames decoded, no protocol errors")
+
+
+CLK_HZ = 50e6
+
+
+def uart_decode_baud(line, baud):
+    """Ideal 8N1 decoder in real time: bit period = CLK_HZ / baud cycles (not a cycle count from the
+    program), samples at bit centres, checks start and stop bits."""
+    t = CLK_HZ / baud
+    got, k = [], 1
+    while k < len(line) - int(10 * t):
+        if line[k - 1] == 1 and line[k] == 0:
+            c = lambda i: line[int(k + t / 2 + i * t)]
+            assert c(0) == 0, f"bad start bit at {k}"
+            got.append(sum(c(i + 1) << i for i in range(8)))
+            assert c(9) == 1, f"bad stop bit at {k}"
+            k = int(k + 9.5 * t)
+        k += 1
+    return got
+
+
+@cocotb.test()
+async def test_compiled_uart_baud_rates(dut):
+    """uart_tx_std_dsl and uart_rx_std_dsl (bit = P x 217 cycles): one table per direction for every
+    standard rate, chosen by the P register. TX at 230400, 115200 and 9600 baud decoded in real time;
+    RX at 115200 and 9600 baud with -1.5%, 0 and +1.5% rate error."""
+    h = await start(dut)
+    line = []
+
+    async def rec():
+        while True:
+            await FallingEdge(dut.clk)
+            line.append(bit(dut.uio_out, 0))
+    cocotb.start_soon(rec())
+    for baud, p in ((230400, 1), (115200, 2), (9600, 24)):
+        await h.xfer([0x40, 0x00])
+        await load(h, 0, "uart_tx_std_dsl", p=p, out_init=1, pinmode=0b01)
+        await run(h, 0)
+        line.clear()
+        data = [0x55, 0xA3]
+        await h.xfer([0x30] + data)
+        await h.cycles(int(len(data) * 11 * CLK_HZ / baud))
+        assert uart_decode_baud(line, baud) == data, f"TX at {baud} baud (P={p})"
+        dut._log.info(f"UART TX at {baud} baud (P={p}): decoded")
+
+    await h.wreg(IRQ_EN, 0x20)                                  # IRQ <- core 1 RX_VALID
+    dut.uio_in.value = 1 << 4
+    for baud, p in ((115200, 2), (9600, 24)):
+        await load(h, 1, "uart_rx_std_dsl", p=p, out_init=0, pinmode=0, inmap01=0x10 | (UIO | 4))
+        await run(h, 1)
+        t = CLK_HZ / baud
+        for err in (-0.015, 0.0, 0.015):
+            got = []
+            for b in (0x3C, 0x81):
+                for lvl in uart_frames([b], t, gap_bits=1, err=err):
+                    await FallingEdge(dut.clk)
+                    dut.uio_in.value = lvl << 4
+                for _ in range(int(t)):
+                    if bit(dut.uo_out, 6):
+                        break
+                    await FallingEdge(dut.clk)
+                got.append((await h.xfer([0x51, 0]))[1] if bit(dut.uo_out, 6) else None)
+            assert got == [0x3C, 0x81], f"RX at {baud} baud (P={p}), error {err:+.1%}: {got}"
+        dut._log.info(f"UART RX at {baud} baud (P={p}): received at -1.5%, 0 and +1.5% rate error")
+        await h.xfer([0x41, 0x00])                              # stop core 1 before reloading
+
+
+# I2C bus timing limits in ns (NXP UM10204, I2C-bus specification, table 10): minimum values.
+I2C_LIMITS = {
+    "standard": dict(period=10000, low=4700, high=4000, hd_sta=4000, su_sto=4000, buf=4700, su_dat=250),
+    "fast": dict(period=2500, low=1300, high=600, hd_sta=600, su_sto=600, buf=1300, su_dat=100),
+}
+
+
+def i2c_timing_errors(trace, mode, ns_per_cycle=20):
+    """Check a per-cycle (sda, scl) bus trace against the I2C timing minimums of `mode`. SDA may change
+    only while SCL is low, except for START (falling) and STOP (rising) with SCL high."""
+    lim, errs = I2C_LIMITS[mode], []
+    rises = [k for k in range(1, len(trace)) if trace[k][1] and not trace[k - 1][1]]
+    falls = [k for k in range(1, len(trace)) if not trace[k][1] and trace[k - 1][1]]
+    nxt = lambda arr, k: next((x for x in arr if x > k), None)
+    prv = lambda arr, k: next((x for x in reversed(arr) if x <= k), None)
+    ns = lambda c: c * ns_per_cycle
+    for f in falls:
+        r = nxt(rises, f)
+        if r is not None and ns(r - f) < lim["low"]:
+            errs.append(("t_LOW", ns(r - f)))
+    for r in rises:
+        f = nxt(falls, r)
+        if f is not None and ns(f - r) < lim["high"]:
+            errs.append(("t_HIGH", ns(f - r)))
+        r2 = nxt(rises, r)
+        if r2 is not None and nxt(falls, r) is not None and nxt(falls, r) < r2 and ns(r2 - r) < lim["period"]:
+            errs.append(("SCL period", ns(r2 - r)))
+    last_stop = None
+    for k in range(1, len(trace)):
+        (sda, scl), (sda_p, scl_p) = trace[k], trace[k - 1]
+        if sda == sda_p:
+            continue
+        if scl and scl_p:
+            if not sda:                                               # START
+                f = nxt(falls, k)
+                if f is not None and ns(f - k) < lim["hd_sta"]:
+                    errs.append(("t_HD;STA", ns(f - k)))
+                if last_stop is not None and ns(k - last_stop) < lim["buf"]:
+                    errs.append(("t_BUF", ns(k - last_stop)))
+            else:                                                     # STOP
+                r = prv(rises, k)
+                if r is not None and ns(k - r) < lim["su_sto"]:
+                    errs.append(("t_SU;STO", ns(k - r)))
+                last_stop = k
+        elif not scl:                                                 # data change, SCL low
+            r = nxt(rises, k)
+            if r is not None and ns(r - k) < lim["su_dat"]:
+                errs.append(("t_SU;DAT", ns(r - k)))
+        else:
+            errs.append(("SDA changed as SCL moved", k))
+    return errs
+
+
+@cocotb.test()
+async def test_compiled_i2c_speeds(dut):
+    """i2c_wr_dsl at P=1 (fast mode, 400 kHz) and i2c_wr_std_dsl at P=4 (standard mode, 100 kHz): each
+    writes 3 bytes to a target and the bus trace is checked against that mode's timing minimums from
+    the I2C specification (UM10204), measured in ns. The fast-mode program run at P=4 must fail the
+    standard-mode check (its START hold is too short), so the check is not vacuous."""
+    h = await start(dut)
+    tgt = I2cTarget(dut, 0x50)
+    trace = []
+
+    async def rec():
+        while True:
+            await FallingEdge(dut.clk)
+            trace.append(tgt.lines())
+    cocotb.start_soon(rec())
+    for name, p, mode, expect_ok in (("i2c_wr_dsl", 1, "fast", True), ("i2c_wr_std_dsl", 4, "standard", True),
+                                     ("i2c_wr_dsl", 4, "standard", False)):
+        await h.xfer([0x40, 0x00])
+        await load(h, 0, name, p=p, out_init=0b11, pinmode=0b1010,
+                   inmap01=(UIO | 1) << 4 | (UIO | 0), done_state=PROGS[name]["names"].index("DONE"))
+        before = len(tgt.written)
+        await run(h, 0)
+        trace.clear()
+        await h.xfer([0x30, 0x50 << 1, 0x12, 0x34])
+        for _ in range(400):
+            if (await status(h, 0)) & 0x02:
+                break
+        else:
+            assert False, f"{name} at P={p}: no DONE"
+        await h.cycles(50)
+        assert tgt.written[before:] == [0x12, 0x34], f"{name} at P={p}: wrote {tgt.written[before:]}"
+        errs = i2c_timing_errors(trace, mode)
+        rises = [k for k in range(1, len(trace)) if trace[k][1] and not trace[k - 1][1]]
+        khz = 1e6 / (20 * (rises[2] - rises[1]))
+        if expect_ok:
+            assert not errs, f"{name} at P={p} ({mode}): {sorted(set(e[0] for e in errs))}"
+            dut._log.info(f"I2C {mode} mode: {name} at P={p}, SCL {khz:.0f} kHz, all timing minimums met")
+        else:
+            assert errs, f"{name} at P={p} unexpectedly meets {mode} mode"
+            dut._log.info(f"control: {name} at P={p} fails {mode} mode as expected: {sorted(set(e[0] for e in errs))}")
+
+
+@cocotb.test()
+async def test_concurrent_protocols(dut):
+    """Two unrelated protocols at once, no host in either data path: core 0 runs an SPI controller in
+    mode 3 (CS, SCK, MOSI on uio[2:0]) while core 1 receives UART at 115200 baud on uio[4]. Each is
+    decoded independently and must be unaffected by the other."""
+    h = await start(dut)
+    await load(h, 0, "spi_tx_m3_dsl", p=160, out_init=0b110, pinmode=0b010101)   # ~3000 cycles per byte
+    await load(h, 1, "uart_rx_std_dsl", p=2, out_init=0, pinmode=0, inmap01=0x10 | (UIO | 4))
+    await h.wreg(IRQ_EN, 0x20)                                  # IRQ <- core 1 RX_VALID
+    dut.uio_in.value = 1 << 4
+    mon = SpiModeMonitor(dut, 3)
+    await run(h, 0)
+    await run(h, 1)
+    spi_data, uart_data, got, spi_done = [0xC3, 0x5A, 0x0F], [0x41, 0x7E, 0x99], [], []
+    await h.xfer([0x30] + spi_data)                             # SPI bytes go out while UART frames arrive
+    t = CLK_HZ / 115200
+    for b in uart_data:
+        for lvl in uart_frames([b], t, gap_bits=1):
+            await FallingEdge(dut.clk)
+            dut.uio_in.value = lvl << 4
+        for _ in range(int(t)):
+            if bit(dut.uo_out, 6):
+                break
+            await FallingEdge(dut.clk)
+        got.append((await h.xfer([0x51, 0]))[1] if bit(dut.uo_out, 6) else None)
+        spi_done.append(len(mon.frames))
+    await h.cycles(8000)
+    assert spi_done[0] < len(spi_data) and spi_done[-1] > 0, f"SPI frames done at each UART byte: {spi_done} (no overlap)"
+    assert got == uart_data, f"UART on core 1 received {got}"
+    assert [b for f in mon.frames for b in f] == spi_data and not mon.errors, f"SPI on core 0: {mon.frames} {mon.errors}"
+    dut._log.info(f"concurrent: SPI frames finished when each UART byte arrived: {spi_done}")
+
+
+TGT_INMAP01 = (UIO | 5) << 4 | (UIO | 4)                         # core 1: IN0 = SDA (uio[4]), IN1 = SCL (uio[5])
+TGT_INMAP23 = (UIO | 4) << 4 | 0x2                               # IN3 = SDA again, so a state can read SCL and SDA
+
+
+class I2cController:
+    """An I2C controller written from the I2C specification, on an open-drain bus with pull-ups:
+    SDA = uio[4], SCL = uio[5], wired-AND with the chip (which pulls SDA low by enabling uio_oe[4]).
+    SDA changes only while SCL is low, except for START and STOP. Timing in cycles: SCL low 70, high
+    40 (about 450 kHz at 50 MHz). Logs every cycle in which the chip pulls SDA low outside an ACK
+    clock."""
+    LOW, HIGH = 70, 40
+
+    def __init__(self, dut):
+        self.dut, self.sda, self.scl, self.stray = dut, 1, 1, 0
+        self.in_ack = False
+        self.task = cocotb.start_soon(self._drive())
+
+    def bus_sda(self):
+        return self.sda & (0 if int(self.dut.uio_oe.value) >> 4 & 1 else 1)
+
+    async def _drive(self):
+        while True:
+            await FallingEdge(self.dut.clk)
+            if int(self.dut.uio_oe.value) >> 4 & 1 and not self.in_ack:
+                self.stray += 1
+            self.dut.uio_in.value = self.bus_sda() << 4 | self.scl << 5
+
+    async def wait(self, n):
+        for _ in range(n):
+            await FallingEdge(self.dut.clk)
+
+    async def start(self):                                    # SCL high: SDA falls, then SCL falls
+        self.sda, self.scl = 1, 1
+        await self.wait(self.HIGH)
+        self.sda = 0
+        await self.wait(self.HIGH)
+        self.scl = 0
+        await self.wait(self.LOW // 2)
+
+    async def stop(self):                                     # SCL low, SDA low; SCL rises; SDA rises
+        self.sda = 0
+        await self.wait(self.LOW // 2)
+        self.scl = 1
+        await self.wait(self.HIGH)
+        self.sda = 1
+        await self.wait(self.HIGH * 2)
+
+    async def byte(self, b):
+        """Send 8 bits MSB first, then release SDA for the ACK clock; returns True for ACK."""
+        for i in range(7, -1, -1):
+            self.sda = b >> i & 1
+            await self.wait(self.LOW // 2)
+            self.scl = 1
+            await self.wait(self.HIGH)
+            self.scl = 0
+            self.in_ack = i == 0                               # the target may pull SDA once SCL falls after bit 8
+            await self.wait(self.LOW // 2)
+        self.sda = 1
+        await self.wait(self.LOW // 2)
+        self.scl = 1
+        await self.wait(self.HIGH // 2)
+        acked = self.bus_sda() == 0                            # sample in the middle of the high phase
+        await self.wait(self.HIGH - self.HIGH // 2)
+        self.scl = 0
+        await self.wait(4)                                     # the target releases SDA just after SCL falls
+        self.in_ack = False
+        await self.wait(self.LOW // 2 - 4)
+        return acked
+
+
+async def scr_reader(h, dut, core, out):
+    """Host side: read SCR whenever the IRQ pin (RX_VALID) rises."""
+    while True:
+        await FallingEdge(dut.clk)
+        if bit(dut.uo_out, 6):
+            out.append((await h.xfer([0x50 | core, 0]))[1])
+
+
+@cocotb.test()
+async def test_compiled_i2c_target(dut):
+    """i2c_tgt_dsl (25 states) on core 1 at address 0x2A, driven by an I2C controller written from the
+    specification: a 3-byte write is ACKed and every byte saved; a write to another address, and a read
+    request to ours, get no ACK and save nothing; a repeated START between two writes is followed; the
+    chip pulls SDA only during ACK clocks."""
+    h = await start(dut)
+    await load(h, 1, "i2c_tgt_dsl", p=1, out_init=0b1, pinmode=0b10, inmap01=TGT_INMAP01, inmap23=TGT_INMAP23)
+    await h.wreg(IRQ_EN, 0x20)                                  # IRQ <- core 1 RX_VALID
+    ctl = I2cController(dut)
+    got = []
+    cocotb.start_soon(scr_reader(h, dut, 1, got))
+    await run(h, 1)
+    await ctl.wait(20)
+
+    await ctl.start()
+    acks = [await ctl.byte(0x2A << 1)] + [await ctl.byte(b) for b in (0x11, 0x22, 0x33)]
+    await ctl.stop()
+    await ctl.wait(400)
+    assert acks == [True] * 4 and got == [0x11, 0x22, 0x33], f"write: acks {acks}, saved {got}"
+
+    for first in (0x2B << 1, 0x2A << 1 | 1):                   # another address; a read request to ours
+        got.clear()
+        await ctl.start()
+        ack = await ctl.byte(first)
+        await ctl.byte(0x77)
+        await ctl.stop()
+        await ctl.wait(400)
+        assert not ack and got == [], f"{first:#04x}: ack {ack}, saved {got}"
+
+    got.clear()
+    await ctl.start()
+    acks = [await ctl.byte(0x2A << 1), await ctl.byte(0x44)]
+    await ctl.start()                                          # repeated START, no STOP before it
+    acks += [await ctl.byte(0x2A << 1), await ctl.byte(0x55), await ctl.byte(0x66)]
+    await ctl.stop()
+    await ctl.wait(400)
+    assert acks == [True] * 5 and got == [0x44, 0x55, 0x66], f"repeated START: acks {acks}, saved {got}"
+    assert ctl.stray == 0, f"chip pulled SDA outside an ACK clock for {ctl.stray} cycles"
+    assert not (await status(h, 1)) & 0x08, "RX_OVR"
+    dut._log.info("I2C target: write ACKed and saved; wrong address and read request NACKed; repeated START followed")
+
+
+@cocotb.test()
+async def test_i2c_controller_to_target_on_chip(dut):
+    """Both roles on one chip: core 0 runs the I2C controller (i2c_wr_dsl) and core 1 the target
+    (i2c_tgt_dsl, address 0x2A), wired to one open-drain bus (uio[0]/uio[4] SDA, uio[1]/uio[5] SCL).
+    Bytes written by core 0 are ACKed and saved by core 1; a write to another address is NACKed and
+    core 0 reaches DONE either way."""
+    h = await start(dut)
+    await load(h, 0, "i2c_wr_dsl", p=1, out_init=0b11, pinmode=0b1010, inmap01=(UIO | 1) << 4 | (UIO | 0),
+               done_state=PROGS["i2c_wr_dsl"]["names"].index("DONE"))
+    await load(h, 1, "i2c_tgt_dsl", p=1, out_init=0b1, pinmode=0b10, inmap01=TGT_INMAP01, inmap23=TGT_INMAP23)
+    await h.wreg(IRQ_EN, 0x20)
+
+    async def bus():
+        while True:
+            await FallingEdge(dut.clk)
+            oe = int(dut.uio_oe.value)
+            sda = 0 if (oe & 1 or oe >> 4 & 1) else 1            # wired-AND with pull-ups
+            scl = 0 if oe & 2 else 1
+            dut.uio_in.value = sda | scl << 1 | sda << 4 | scl << 5
+    cocotb.start_soon(bus())
+    got = []
+    await run(h, 1)
+    for addr, payload, saved in ((0x2A, [0xDE, 0xAD, 0xBE, 0xEF], [0xDE, 0xAD, 0xBE, 0xEF]), (0x2B, [0x12], [])):
+        got.clear()
+        queue = [addr << 1] + payload
+        await run(h, 0)
+        await h.xfer([0x30] + queue[:3])
+        queue = queue[3:]
+        for _ in range(400):                                    # one coroutine owns the host port
+            if bit(dut.uo_out, 6):
+                got.append((await h.xfer([0x51, 0]))[1])        # core 1 RX_VALID: READ_SCR
+            st = await status(h, 0)
+            if st & 0x02:
+                break
+            if queue and (st >> 6) < 3:
+                await h.xfer([0x30, queue.pop(0)])
+        assert st & 0x02, f"core 0 never reached DONE writing to {addr:#x}"
+        await h.cycles(300)
+        if bit(dut.uo_out, 6):
+            got.append((await h.xfer([0x51, 0]))[1])
+        assert got == saved, f"core 1 saved {got} for a write to {addr:#x}"
+    dut._log.info("I2C on one chip: core 0 controller -> core 1 target, write ACKed and saved, other address NACKed")

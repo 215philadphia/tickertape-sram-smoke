@@ -13,7 +13,7 @@ constantly need to talk to low-speed interfaces: UART consoles, SPI flash, I2C s
 debug ports such as SWD and JTAG. TickerTape-Out is a tool for that:
 
 - **Emulate either side of a protocol** by loading a table, without new hardware. Every program the
-  compiler ships is run on the chip RTL, including a PS/2 receiver, a JTAG host that reads a target's
+  compiler ships is run on the chip RTL, including both sides of SPI and I2C, a PS/2 receiver, a JTAG host that reads a target's
   IDCODE and an SWD host that reads debug-port registers, protocols the design was not built around ([toolchain.md](toolchain.md#example-programs)).
 - **Observe a live line while passing it through.** Any output can forward an input pin, directly or
   through a synchronizer, while a core parses the same signal ([architecture.md](architecture.md#pins)).

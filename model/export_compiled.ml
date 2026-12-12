@@ -16,7 +16,7 @@ let export (prog : Compiler.program) =
     (json_list json_str prog.Compiler.terminals)
 
 let () =
-  let progs = Dsl_programs.[ uart_tx_dsl (); uart_rx_dsl (); spi_tx_dsl (); i2c_wr_dsl (); nt_trader_dsl (); hd_uart_dsl (); ps2_rx_dsl (); spi_tgt_dsl (); jtag_idcode_dsl (); swd_read_dsl ();
+  let progs = Dsl_programs.[ uart_tx_dsl (); uart_rx_dsl (); uart_tx_std (); uart_rx_std (); spi_tx_dsl (); i2c_wr_dsl (); i2c_wr_std (); i2c_tgt_dsl (); nt_trader_dsl (); hd_uart_dsl (); ps2_rx_dsl (); spi_tgt_dsl (); spi_tx_mode 1; spi_tx_mode 2; spi_tx_mode 3; jtag_idcode_dsl (); swd_read_dsl ();
                               nlp_timer_dsl (); nlp_pulse_dsl (); eth_gate_dsl (); eth_tx_dsl (); eth_sfd_dsl ();
                               mii_txen_dsl (); mii_arp_dsl (); mii_udp_dsl () ] in
   print_string ("{\n" ^ String.concat ",\n" (List.map export progs) ^ "\n}\n")

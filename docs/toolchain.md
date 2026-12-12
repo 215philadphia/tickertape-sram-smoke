@@ -54,9 +54,11 @@ All are in [`model/dsl_programs.ml`](../model/dsl_programs.ml), compiled and che
 | Program | States | What it does |
 |---|---|---|
 | `uart_tx_dsl` | 2 | UART transmitter, 8N1, LSB first |
+| `uart_tx_std_dsl`, `uart_rx_std_dsl` | 2, 4 | The same UART at standard rates: a bit is P x 217 cycles, so at 50 MHz `P` = 1, 2, 4, 6, 12, 24, 48 gives 230400, 115200, 57600, 38400, 19200, 9600, 4800 baud (each 0.006% fast). One table for every rate; the rate is a register |
 | `uart_rx_dsl` | 4 | UART receiver with start-bit check and framing-error state; tested at 0 and ±1% baud error |
-| `spi_tx_dsl` | 4 | SPI controller transmit, mode 0, MSB first (CS, SCK, MOSI on `out[2:0]`) |
-| `i2c_wr_dsl` | 14 | I2C controller write, fast mode (400 kHz at 50 MHz), open drain, ends in a `DONE` terminal |
+| `spi_tx_dsl`, `spi_tx_m1_dsl` to `spi_tx_m3_dsl` | 5 each | SPI controller transmit in modes 0 to 3, MSB first (CS, SCK, MOSI on `out[2:0]`), from one generator, `spi_tx_mode`: the modes differ only in the SCK level each row drives. CPHA 1 adds a setup row so the first edge never coincides with CS falling; CPHA 0 adds a tail row so CS never rises with the last edge |
+| `i2c_wr_dsl`, `i2c_wr_std_dsl` | 14 | I2C controller write, open drain, ends in a `DONE` terminal: fast mode (400 kHz) at `P` = 1, standard mode (100 kHz) at `P` = 4 with a longer START hold and STOP setup row |
+| `i2c_tgt_dsl` | 25 | I2C **target** (the other side of `i2c_wr_dsl`), write-only, address fixed at compile time (default 0x2A): SDA open drain (pulled low only to ACK), SCL an input; START, repeated START and STOP recognised by states that remember SDA's last level; the address compared bit by bit as it arrives; each data byte ACKed and saved |
 | `nt_trader_dsl` | 9 | "Nano-Tick" trader on core 1: when core 0's received price drops below `THRESH` (`CMP`), send a fixed 3-byte SPI order, then wait for `CMP` to clear before re-arming |
 | `hd_uart_dsl` | 6 | Half-duplex single-wire UART: send a request, release the wire (`dir`), receive and save the reply |
 | `spi_tgt_dsl` | 19 | SPI **target** (the other side of `spi_tx_dsl`): mode 0, MSB first, full duplex, MISO released while CS is high (`dir`), several bytes per CS frame |
