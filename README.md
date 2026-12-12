@@ -1,7 +1,7 @@
 # TickerTape-Out: programmable finite state transducer
 
-A Tiny Tapeout project on the IHP CMOS5L flow (`ttihp-verilog-template@cmos5l`,
-`tt-gds-action@ihp-cmos5l`), **8x4 tiles** (Jane Street competition allocation), 50 MHz.
+A Tiny Tapeout project on the IHP CMOS5L flow (`tt-gds-action@ttihp27a`, the release the Tiny Tapeout IHP
+template's main branch uses), **8x4 tiles** (Jane Street competition allocation), 50 MHz.
 
 TickerTape-Out is a protocol emulator built from two programmable finite state transducers (PFSTs).
 Each core is a table-driven state machine whose transition table lives in its own IHP
@@ -149,55 +149,68 @@ program; the whole suite takes about a minute.
 
 ## Signoff status
 
-From [gds run #94](https://github.com/215philadphia/tickertape-sram-smoke/actions/runs/48698369601) on commit
-`945fbc8`. No commit since has changed the RTL or the flow configuration (later commits change only documentation
-and the OCaml model), so this is the layout that will be submitted; reports are on the `results-945fbc8-48705699426` branch published by the collector. Run #83
-(commit `f2c31fb`) gave the same numbers. The RTL is unchanged from the earlier signoff runs (#28, #55, #73). Three flow changes since run #73 are described below: both SRAM
-macros are at orientation MX, each timing corner loads the matching SRAM timing library, and a second
-design-repair and global-route pass runs after hold fixing.
+From [gds run #102](https://github.com/215philadphia/tickertape-sram-smoke/actions/runs/48999160952) on commit
+`a9e25b4`, the first run on Tiny Tapeout's `ttihp27a` release (LibreLane 3.1.0rc1); reports are on the
+`results-a9e25b4-49002395966` branch published by the collector. The RTL is unchanged from the earlier signoff runs.
+Later commits change only documentation, programs and tests, not the RTL or the flow configuration.
 
 | Check | Result |
 |---|---|
-| `gds` job | Pass. Die 1724.16 x 710.64 um (8x4), core area 1.208 mm², utilization 14.9% (standard cells 7.3%) |
-| Setup, slow corner (1.08 V, 125 C) | Met. Worst slack 6.20 ns (`rst_n` input to a flip-flop); worst register-to-register slack 9.05 ns, which bounds the `A_DOUT -> A_ADDR` loop |
-| Hold | Met. Worst slack 0.069 ns (fast corner) |
+| `gds` job | Pass. Die 1724.16 x 710.64 um (8x4), core area 1.208 mm², utilization 15.7% (standard cells 8.2%) |
+| Setup | Met at every corner. Worst slack 9.58 ns (register to register), which bounds the `A_DOUT -> A_ADDR` loop |
+| Hold | Met. Worst slack 0.088 ns |
 | KLayout DRC | Clean (precheck: SG13CMOS5L DRC, pin labels, zero area) |
-| LVS | Clean (0 errors, 0 unmatched nets, devices or pins); this is the power-hookup signoff |
-| Antenna | 0 violations |
+| LVS | Clean (0 errors) |
+| Antenna, routing DRC | 0, 0 |
+| IR drop | The IR-drop step runs without errors: worst drop 0.16 mV at 2.6 mW total power (typical corner) |
 | `precheck` job | Pass |
-| `gl_test` job | Pass |
+| `gl_test` job | Pass (19 passed, 2 skipped: the two planted-bug tests check the checkers, not the netlist) |
 
-Accepted results and how they were reached:
+**Why the SRAM LEF the flow uses has 32 fewer obstructions.** The IHP LEF for
+`RM_IHPSG13_1P_256x32_c2_bm_bist` declares, in every supply column, a Metal4 obstruction at y = 39.085 to
+45.205 um, between the `VDD!` segment (ending at 38.825) and the `VDDARRAY!` segment (starting at 45.465). Our power
+stripes run over each supply column and so cross that band. From LibreLane 3.1.0.dev6, the IR-drop step checks power
+shapes against macro obstructions, reported each crossing as a short (`PSM-0043`) and failed the flow
+([run #101](https://github.com/215philadphia/tickertape-sram-smoke/actions/runs/48981694337)). We measured the
+macro's GDS (IHP-Open-PDK `e73adb4`; the CMOS5L SRAM directory links to the SG13G2 one): **0 um² of Metal4 in all 32
+of those rectangles.** At the column the flow flagged, the GDS has `VDD!` metal up to 38.825 um and nothing until
+`VDDARRAY!` at 45.465 um. So the obstruction stands in for empty space, and the flow now reads a copy of the LEF
+without exactly those 32 rectangles (`src/RM_IHPSG13_1P_256x32_c2_bm_bist_flow.lef`, written by
+[`tools/trim_sram_lef.py`](tools/trim_sram_lef.py), which refuses to run if it does not find exactly 32). Pins, size and
+every other obstruction are unchanged, and precheck, DRC and LVS run on the real GDS. The stripe crossing connects
+`VDD!` to `VDDARRAY!`, which are both `VPWR` in this design. The approach follows
+[kdp1965/ihp-um-janestreet-prism](https://github.com/kdp1965/ihp-um-janestreet-prism) (Apache-2.0), which met the
+same check.
 
-- **Electrical rule violations** in post-route STA: 0 max-capacitance, 1 max-slew and 1 max-fanout violation. The
-  slew violator is an SRAM address input driven by a hold-fix delay cell: `sram1/A_ADDR[1]`, 0.740 ns against a
-  0.595 ns limit at the slow corner and 0.477 against 0.476 ns at the typical corner; the fast corner has none. The
-  fanout violator is the clock root buffer `clkbuf_0_clk_regs` (16 against a limit of 8). Both are accepted:
-  they do not fail the flow, and timing is met with margin (the address loop has 9.05 ns of register-to-register
-  slack at the slow corner, and the slew violation is at most 0.145 ns over its limit). Clearing them is optional under
-  the competition's signoff rule, and the experiments below show why further flow changes were not worth their cost.
+Accepted results:
+
+- **Electrical rule violations** in post-route STA: 0 max-capacitance, 8 max-slew and 5 max-fanout. The slew
+  violators are SRAM control and write-data inputs (`A_MEN`, `A_WEN`, `A_DIN[2]`, `A_DIN[3]`), worst `sram1/A_MEN` at
+  0.968 ns against 0.595 ns at the slow corner; the fanout violators are the clock root buffer
+  `clkbuf_0_clk_regs` (16 against 8) and four logic buffers at 9 against 8. They do not fail the flow and timing is met with margin; clearing them is
+  optional under the competition's signoff rule. On the earlier `ihp-cmos5l` flow (run #94) the same RTL gave 0/1/1;
+  the change of release and the LEF change happened together, so which one moved these numbers is not known.
+- `PSM-0069` power-grid errors are still reported once per supply net by the power-grid generator itself: it checks
+  connectivity before our `ExtendPowerStripes` step joins the SRAM columns to the tile stripes. The later IR-drop step,
+  which sees the finished grid, reports none.
+- Magic's illegal-overlap check now reports 0 (the earlier flow reported 182, a false positive on the same Metal4
+  obstruction). KLayout DRC is the physical signoff.
+
+**Earlier flow work** (on the `ihp-cmos5l` flow, runs #73 to #94), kept because it explains the layout:
+
 - **Why the macros are MX:** each SRAM's signal pins sit on its y=0 edge. At R0 that edge faced away from the TT I/O
   pins on the die's top edge, so nets wrapped around the macros. With both macros at R0 (run #73) the flow left 21
-  max-cap, 11 max-slew and 3 max-fanout violations (setup slack 4.17 ns); flipping only `sram0` gave 2/19/1; flipping
-  both (run #77) gave 0/7/1 and halved the routed wirelength (490k to 263k um). DRC, LVS, precheck and gl_test pass in
-  all three.
-- **SRAM timing libraries per corner:** up to run #77 every corner loaded the typical SRAM library, because the
-  `lib` keys in `src/config.json` (`nom_*`, `min_*`, `max_*`) were matched against corner names that all start with
-  `nom_`. The keys are now `*_typ_*`, `*_fast_*` and `*_slow_*`, so the slow corner uses the slow SRAM library
-  (1.08 V, 125 C) and the fast corner the fast one (1.32 V, -55 C; the closest available to the corner's -40 C).
-  Earlier slow- and fast-corner numbers therefore used typical SRAM timing. With the right libraries (run #79)
-  register-to-register setup slack went from 11.35 to 9.01 ns and hold slack from 0.106 to 0.059 ns, both still met.
-- **Second repair and routing pass** (`RUN_POST_GRT_DESIGN_REPAIR`): with it, max-slew violations went from 2 to 1
-  (`sram1/A_ADDR[0]` cleared, `sram1/A_ADDR[1]` from 0.904 to 0.740 ns) and hold slack from 0.059 to 0.069 ns, in two
-  runs with different repair margins (#82 at 30%, #83 at 50%) that gave identical signoff numbers (every slack and violation the same to the picosecond). The repair step's log
-  shows it resized no cells and added no buffers, so the gain most likely comes from the global route that runs
-  again after it, not from repair. It is reproducible for this design, but a later change may undo it. Two other
-  attempts at the remaining violations were dropped: a 100 um maximum wire length for repair (run #20, on the
-  earlier R0 layout) failed the flow with 7 routing and 2 KLayout DRC errors, and flipping only `sram0` to MX was
-  superseded by flipping both.
-- Expected and accepted by config: 16264 pdngen power-grid warnings (the SRAM stripes are bridged after that check;
-  LVS is the connectivity signoff) and 182 Magic illegal-overlap reports (false positive on the macro's LEF Metal4
-  obstruction; Magic DRC is off and KLayout DRC is the physical signoff).
+  max-cap, 11 max-slew and 3 max-fanout violations; flipping only `sram0` gave 2/19/1; flipping both (run #77) gave
+  0/7/1 and halved the routed wirelength (490k to 263k um).
+- **SRAM timing libraries per corner:** up to run #77 every corner loaded the typical SRAM library, because the `lib`
+  keys in `src/config.json` were matched against corner names that all start with `nom_`. The keys are now `*_typ_*`,
+  `*_fast_*` and `*_slow_*`, so the slow corner uses the slow SRAM library and the fast corner the fast one.
+- **Second repair and routing pass** (`RUN_POST_GRT_DESIGN_REPAIR`): on that flow it took max-slew from 2 to 1 and
+  hold slack from 0.059 to 0.069 ns (runs #82, #83). A 100 um maximum wire length for repair (run #20) failed the flow
+  and was dropped.
+- The last signoff on that flow was [gds run #94](https://github.com/215philadphia/tickertape-sram-smoke/actions/runs/48698369601)
+  (commit `945fbc8`): setup 6.21 ns, hold 0.069 ns, DRC and LVS clean, 0/1/1 electrical violations; its IR-drop step
+  could not check grid connectivity. Commit `99ce942` is the last one built that way.
 
 If KLayout DRC ever reports `M3.f` at a macro edge, add a Metal3 `ROUTING_OBSTRUCTIONS` strip there.
 
