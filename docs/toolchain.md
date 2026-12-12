@@ -65,6 +65,7 @@ All are in [`model/dsl_programs.ml`](../model/dsl_programs.ml), compiled and che
 | `eth_gate_dsl` + `eth_tx_dsl` | 4 + 24 | 10BASE-T Manchester transmitter at 10 Mb/s: preamble, SFD, up to 3 bytes, start of idle. The bit positions are unrolled because `OBIT` and `CNT_ZERO` share slot B; core 0 times the preamble |
 | `eth_sfd_dsl` | 27 | 10BASE-T frame-start detector: measures runs of samples, 4 per bit, and pulses when the SFD ends |
 | `jtag_idcode_dsl` | 39 | JTAG host (IEEE 1149.1): resets the TAP from any state with TMS high, walks to Shift-DR, reads the 32-bit IDCODE LSB first (four SAVEs), returns to Run-Test/Idle. Bytes 0 to 2 loop on the bit counter; the last byte is unrolled so TMS is already high at bit 31's rising edge |
+| `swd_read_dsl` | 50 | SWD host (ARM ADIv5): line reset, two idle clocks, the read request the host pushed (e.g. `0xA5`, read DPIDR) on SWDIO via `OBIT`, turnaround by the `dir` bits, ACK checked bit by bit (anything but OK raises `FLAG` and keeps clocking, released, until the target lets go), 32 data bits and the parity bit saved for the host, turnaround, 8 idle clocks |
 | `ps2_rx_dsl` | 39 | PS/2 device-to-host receiver (keyboard/mouse), a protocol the chip was not designed around: follows the device's clock edge by edge, checks start, odd parity and stop bits, raises `FLAG` on an error |
 
 ### Taking part in a protocol from the other side: `spi_tgt_dsl`
