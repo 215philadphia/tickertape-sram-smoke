@@ -8,7 +8,7 @@ level below runs in CI on each push; the commands are given so anyone can rerun 
 | 1. Golden model | An OCaml model of one core, bit-exact against traces from an earlier Python model | `model/main.ml` | `model` workflow |
 | 2. Protocol behaviour | Programs on the model, decoded by independent protocol references (UART, SPI, I2C, Nano-Tick) | `model/main.ml`, `model/compile_test.ml` | `model` workflow |
 | 3. Compiler | Static checks reject bad programs; good programs compile and decode correctly | `model/compile_test.ml` | `model` workflow |
-| 4. RTL and gate level | cocotb tests drive the real top level through the host SPI port, including every compiled program | `test/test_pfst.py`, `test/test_programs.py` | `test` and `gds` (`gl_test`) workflows |
+| 4. RTL and gate level | cocotb tests drive the real top level through the host SPI port, including every compiled program | `test/test_pfst.py`, `test/test_programs.py`, `test/test_ethernet.py`, `test/test_mii.py` | `test` and `gds` (`gl_test`) workflows |
 | 5. Physical signoff | Tiny Tapeout flow: STA, KLayout DRC, LVS, precheck | `.github/workflows/gds.yaml` | `gds` workflow |
 | 6. Formal proofs | SymbiYosys proofs of the core's timing, FIFO, flags and reset behaviour, of pin safety, and of the comparator and pin pass-through, for every program | `formal/` | `formal` workflow |
 
@@ -57,6 +57,7 @@ requires the checks to catch them:
 - a wrong reset select with a slow host (must lose sync)
 - the I2C bus-free time after STOP set to zero (must trip the timing checker)
 - RESTART behaviour: clears the model's receive log but keeps `SCR`, matching spec v1.1 section 5 and the RTL
+- RESTART zeroes the TX data register, as the RTL does, so a `LOAD` from the empty FIFO gives 0 (fails on the earlier model, which kept the last byte pushed)
 
 ## 4. RTL and gate level
 
@@ -154,8 +155,6 @@ from an empty FIFO returns the byte last loaded, not 0.
   SPI protocol beyond its effect on pin safety, that `CMP` reaches core 1 and not core 0 (a static connection the Nano-Tick
   tests exercise), or the SRAM timing contract
   (see [formal/README.md](../formal/README.md#what-is-not-proved)).
-- The OCaml model keeps the last loaded TX byte across RESTART, while the RTL clears it to 0 (visible only if a
-  program reads `SR` after a `LOAD` from an empty FIFO).
 
 ## Running everything
 

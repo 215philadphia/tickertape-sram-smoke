@@ -242,6 +242,17 @@ let neg_restart_leaves_stale_rx () =
         if written <> [0x00] then failwith "wrong bytes written after restart"
       | _ -> failwith "unexpected result shape")
 
+let restart_zeroes_tx_byte () =
+  check "restart: zeroes the TX data register, so LOAD from an empty FIFO gives 0 (as the RTL)" (fun () ->
+      (* Every row: LOAD (op field bits [5:4] = 2), next state 0, everything else 0. *)
+      let table = Array.make 256 (2 lsl 4) in
+      let c = Pfst.create ~table ~p:1 ~msb_first:true ~reset_sel:(0, 0) in
+      if not (Pfst.host_write c 0xA5) then failwith "push refused";
+      Pfst.restart c;
+      for _ = 1 to 4 do ignore (Pfst.step c ~raw_in:[| 0; 0; 0; 0 |] ~cmp:0) done;
+      if c.Pfst.tx_reg <> 0 then failwith (Printf.sprintf "TX data register 0x%02x after restart (RTL: 0)" c.Pfst.tx_reg);
+      if c.Pfst.sr <> 0 then failwith (Printf.sprintf "LOAD after restart gave SR 0x%02x (RTL: 0)" c.Pfst.sr))
+
 let neg_stop_too_short () =
   check "neg: bus-free time after STOP zeroed in I2C table (must trip timing checker)"
     (fun () ->
@@ -285,4 +296,5 @@ let () =
   neg_bad_reset_sel ();
   neg_corrupted_op ();
   neg_stop_too_short ();
-  neg_restart_leaves_stale_rx ()
+  neg_restart_leaves_stale_rx ();
+  restart_zeroes_tx_byte ()

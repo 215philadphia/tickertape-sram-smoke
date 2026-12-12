@@ -106,7 +106,7 @@ The pinout is in [`info.yaml`](info.yaml).
 | `model/` | OCaml golden model and PFST compiler, see [`model/README.md`](model/README.md) |
 | `host/` | Demo-board host software (MicroPython): loader, examples and simulation tests, see [`host/README.md`](host/README.md) |
 | `docs/` | Datasheet text (`info.md`) and the documents listed above |
-| `.github/workflows/` | `gds`, `test`, `model`, `fpga`, `docs` CI jobs |
+| `.github/workflows/` | CI: `gds` (Tiny Tapeout flow, precheck, gate-level test), `test`, `model`, `formal`, `host`, `fpga`, `docs`, and `collect-results`, which publishes each commit's reports to a `results-<sha>-<run>` branch |
 
 ## Running the tests
 
@@ -149,9 +149,10 @@ program; the whole suite takes about a minute.
 
 ## Signoff status
 
-From [gds run #83](https://github.com/215philadphia/tickertape-sram-smoke/actions/runs/43789293855) on commit
-`f2c31fb`; reports are on the `results-f2c31fb-43795446616` branch published by the collector. The RTL is unchanged
-from the earlier signoff runs (#28, #55, #73). Three flow changes since run #73 are described below: both SRAM
+From [gds run #94](https://github.com/215philadphia/tickertape-sram-smoke/actions/runs/48698369601) on commit
+`945fbc8`. No commit since has changed the RTL or the flow configuration (later commits change only documentation
+and the OCaml model), so this is the layout that will be submitted; reports are on the `results-945fbc8-48705699426` branch published by the collector. Run #83
+(commit `f2c31fb`) gave the same numbers. The RTL is unchanged from the earlier signoff runs (#28, #55, #73). Three flow changes since run #73 are described below: both SRAM
 macros are at orientation MX, each timing corner loads the matching SRAM timing library, and a second
 design-repair and global-route pass runs after hold fixing.
 
@@ -166,13 +167,15 @@ design-repair and global-route pass runs after hold fixing.
 | `precheck` job | Pass |
 | `gl_test` job | Pass |
 
-Open items:
+Accepted results and how they were reached:
 
 - **Electrical rule violations** in post-route STA: 0 max-capacitance, 1 max-slew and 1 max-fanout violation. The
   slew violator is an SRAM address input driven by a hold-fix delay cell: `sram1/A_ADDR[1]`, 0.740 ns against a
   0.595 ns limit at the slow corner and 0.477 against 0.476 ns at the typical corner; the fast corner has none. The
-  fanout violator is the clock root buffer `clkbuf_0_clk_regs` (16 against a limit of 8). They do not fail the
-  flow, but should be fixed or explained before submission.
+  fanout violator is the clock root buffer `clkbuf_0_clk_regs` (16 against a limit of 8). Both are accepted:
+  they do not fail the flow, and timing is met with margin (the address loop has 9.05 ns of register-to-register
+  slack at the slow corner, and the slew violation is at most 0.145 ns over its limit). Clearing them is optional under
+  the competition's signoff rule, and the experiments below show why further flow changes were not worth their cost.
 - **Why the macros are MX:** each SRAM's signal pins sit on its y=0 edge. At R0 that edge faced away from the TT I/O
   pins on the die's top edge, so nets wrapped around the macros. With both macros at R0 (run #73) the flow left 21
   max-cap, 11 max-slew and 3 max-fanout violations (setup slack 4.17 ns); flipping only `sram0` gave 2/19/1; flipping
