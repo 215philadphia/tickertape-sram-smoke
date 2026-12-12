@@ -429,3 +429,83 @@ async def test_compiled_spi_target(dut):
     got = await spi_master_frame(h, dut, None, [0x12, 0x34, 0x56], 40, [], oe_log)
     assert got == [0xA5, 0x3C, 0x81], f"3-byte frame MISO {[hex(x) for x in got]}"
     assert (await h.xfer([0x50, 0]))[1] == 0x56
+
+
+# IEEE 1149.1 TAP controller: next state for TMS = 0 and TMS = 1, from the standard's state diagram.
+TAP_NEXT = {
+    "TLR": ("RTI", "TLR"), "RTI": ("RTI", "SELDR"),
+    "SELDR": ("CAPDR", "SELIR"), "CAPDR": ("SHDR", "EX1DR"), "SHDR": ("SHDR", "EX1DR"),
+    "EX1DR": ("PADR", "UPDR"), "PADR": ("PADR", "EX2DR"), "EX2DR": ("SHDR", "UPDR"), "UPDR": ("RTI", "SELDR"),
+    "SELIR": ("CAPIR", "TLR"), "CAPIR": ("SHIR", "EX1IR"), "SHIR": ("SHIR", "EX1IR"),
+    "EX1IR": ("PAIR", "UPIR"), "PAIR": ("PAIR", "EX2IR"), "EX2IR": ("SHIR", "UPIR"), "UPIR": ("RTI", "SELDR"),
+}
+
+
+class JtagTarget:
+    """A JTAG target written from IEEE 1149.1, not from the program: TCK = uio[0], TMS = uio[1],
+    TDI = uio[2] (chip outputs), TDO = uio[3] (chip input). TMS and TDI are sampled on TCK's
+    rising edge, where the TAP also captures or shifts; TDO changes on the falling edge. Test-Logic-
+    Reset selects the 32-bit IDCODE register. Logs every state, each TDI bit shifted in and the
+    number of DR shifts."""
+    def __init__(self, dut, idcode, state):
+        self.dut, self.idcode, self.state = dut, idcode, state
+        self.dr, self.ir_idcode = 0, False
+        self.states, self.tdi_bits, self.shifts = [state], [], 0
+        self.task = cocotb.start_soon(self._run())
+
+    async def _run(self):
+        prev, tdo = 0, 0
+        while True:
+            await FallingEdge(self.dut.clk)
+            oe = int(self.dut.uio_oe.value) & 0b111
+            out = int(self.dut.uio_out.value)
+            tck = out & 1 if oe == 0b111 else prev
+            if tck and not prev:                                # rising edge: act in the current state
+                tms, tdi = out >> 1 & 1, out >> 2 & 1
+                if self.state == "TLR":
+                    self.ir_idcode = True
+                elif self.state == "CAPDR":
+                    self.dr = self.idcode if self.ir_idcode else 0
+                elif self.state == "SHDR":
+                    self.dr = (self.dr >> 1) | tdi << 31
+                    self.tdi_bits.append(tdi)
+                    self.shifts += 1
+                self.state = TAP_NEXT[self.state][tms]
+                self.states.append(self.state)
+            elif prev and not tck:                              # falling edge: update TDO
+                tdo = self.dr & 1 if self.state == "SHDR" else tdo
+            prev = tck
+            self.dut.uio_in.value = tdo << 3
+
+
+@cocotb.test()
+async def test_compiled_jtag_idcode(dut):
+    """jtag_idcode_dsl (39 states, a protocol the chip was not designed around) on core 0, P=8: a
+    JTAG host. From any TAP state it resets the TAP, walks to Shift-DR, reads the 32-bit IDCODE LSB
+    first and returns to Run-Test/Idle; the host reads the four bytes with READ_SCR."""
+    h = await start(dut)
+    await load(h, 0, "jtag_idcode_dsl", p=8, out_init=0b110, pinmode=0b010101,        # TCK low, TMS and TDI high
+               inmap01=0x10 | (UIO | 3), done_state=PROGS["jtag_idcode_dsl"]["names"].index("DONE"))
+    await h.wreg(IRQ_EN, 0x02)                                  # IRQ <- core 0 RX_VALID
+    for idcode, first in ((0x4BA00477, "SHIR"), (0x1234567F, "PADR"), (0x80000001, "TLR")):
+        tgt = JtagTarget(dut, idcode, first)
+        await run(h, 0)                                         # RESTART + RUN: the scan starts again
+        got = []
+        for _ in range(4):
+            for _ in range(20000):
+                if bit(dut.uo_out, 6):
+                    got.append((await h.xfer([0x50, 0]))[1])    # READ_SCR clears RX_VALID
+                    break
+                await FallingEdge(dut.clk)
+        await h.cycles(400)
+        tgt.task.kill()
+        value = sum(b << 8 * i for i, b in enumerate(got))
+        assert len(got) == 4 and value == idcode, f"IDCODE {value:#010x} ({got}), expected {idcode:#010x}"
+        assert tgt.shifts == 32, f"{tgt.shifts} DR shifts, expected 32"
+        assert all(tgt.tdi_bits), "TDI not held at 1 while shifting"
+        assert tgt.state == "RTI", f"TAP ended in {tgt.state}"
+        assert "TLR" in tgt.states and tgt.states.index("SHDR") > tgt.states.index("TLR"), "no reset before the scan"
+        st = await status(h, 0)
+        assert st & 0x02, "DONE not set"
+        assert not st & 0x08, "RX_OVR: a byte was overwritten before the host read it"
+        dut._log.info(f"IDCODE {value:#010x} read from TAP state {first}: {len(tgt.states) - 1} TCK pulses")

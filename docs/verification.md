@@ -87,6 +87,7 @@ decoder written in the test:
 | `test_compiled_nanotick` | `uart_rx_dsl` + `nt_trader_dsl` | **Both cores, no host in the loop:** core 0 receives prices, the comparator fires below `THRESH`, core 1 sends exactly one 3-byte SPI order per downward crossing |
 | `test_compiled_half_duplex` | `hd_uart_dsl` | One wire in PINMODE 3: request out, reply in, **zero cycles where both ends drive** |
 | `test_compiled_ps2_rx` | `ps2_rx_dsl` | A new protocol: PS/2 frames received; a parity error and a stop-bit error each save nothing and raise `FLAG`; the receiver stays in sync afterwards |
+| `test_compiled_jtag_idcode` | `jtag_idcode_dsl` | A debug port: against a TAP model written from IEEE 1149.1 (TMS and TDI sampled on TCK rising, TDO changed on falling), three IDCODEs are read from three starting TAP states (Shift-IR, Pause-DR, Test-Logic-Reset): exactly 32 DR shifts, TDI held high, the TAP back in Run-Test/Idle, `DONE` set, no `RX_OVR` |
 | `test_compiled_spi_target` | `spi_tgt_dsl` | The other side of SPI: an independent mode 0 master gets the pushed TX bytes back on MISO and each MOSI byte is saved (READ_SCR), at SCK periods from 80 down to 12 chip cycles; MISO is released (`uio_oe` low) while CS is high; a 3-byte frame returns all three bytes |
 
 [`test/test_ethernet.py`](../test/test_ethernet.py) adds four tests of the 10BASE-T programs at a 40 MHz clock
@@ -99,7 +100,7 @@ The tables come from `test/compiled_tables.json`, a snapshot of the compiler out
 `model/run_tests.sh` fails if the snapshot differs from what the compiler produces, so the RTL tests
 cannot silently run stale tables. These tests were themselves checked by breaking tables on purpose: an
 I2C master that stops after the first byte, a trader that re-arms without waiting for the price to
-recover (23 orders instead of 3), a PS/2 receiver that accepts any parity bit, and an SPI target without its pre-shift (it answers one bit late: 0x52 for 0xA5) all fail.
+recover (23 orders instead of 3), a PS/2 receiver that accepts any parity bit, an SPI target without its pre-shift (it answers one bit late: 0x52 for 0xA5), and three broken JTAG hosts (TMS left low at bit 31: 33 shifts; a wrong TMS during navigation: IDCODE read as 0; one bit of the last byte not sampled: 0x47a00477 for 0x4ba00477) all fail. Sampling TDO before the rising edge instead of after the falling edge also passes: at this speed TDO is stable for the whole bit, so that change is equivalent, not a bug.
 
 The `gds` workflow runs all of these tests against the **gate-level netlist** after place and route
 (`gl_test`), which catches synthesis and tool errors as well as RTL bugs.
