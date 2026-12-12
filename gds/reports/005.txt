@@ -1,0 +1,169 @@
+Artifact: GDS_logs
+Original path: runs/wokwi/33-openroad-repairdesignpostgpl/openroad-repairdesignpostgpl.log
+
+set_max_fanout 10.0000 [current_design]
+[INFO RSZ-0027] Inserted 0 sg13cmos5l_buf_1 input buffers.
++ repair_design -verbose -max_wire_length 0.0 -slew_margin 40.0 -cap_margin 60.0
+Iteration |   Area    | Resized | Buffers | Nets repaired | Remaining
+    final |     +1.8% |       0 |     388 |           399 |         0
+[INFO RSZ-0034] Found 40 slew violations.
+[INFO RSZ-0035] Found 306 fanout violations.
+[INFO RSZ-0036] Found 53 capacitance violations.
+[INFO RSZ-0038] Inserted 388 buffers in 399 nets.
+[INFO RSZ-0504] Runtime: 0.82s
+[INFO RSZ-0042] Inserted 154 tie sg13cmos5l_tielo instances.
+[INFO RSZ-0042] Inserted 623 tie sg13cmos5l_tiehi instances.
+Iteration | Violations |    Cells |    Sites
+  Buffer                                  672     6257.87
+  Timing Repair Buffer                    388     3011.90
+--- LAST 150 LINES ---
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {uio_oe[3]}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {uio_oe[4]}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {uio_oe[5]}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {uio_oe[6]}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {uio_oe[7]}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {uio_out[0]}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {uio_out[1]}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {uio_out[2]}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {uio_out[3]}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {uio_out[4]}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {uio_out[5]}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {uio_out[6]}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {uio_out[7]}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {uo_out[0]}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {uo_out[1]}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {uo_out[2]}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {uo_out[3]}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {uo_out[4]}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {uo_out[5]}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {uo_out[6]}]
+set_output_delay 4.0000 -clock [get_clocks {clk}] -add_delay [get_ports {uo_out[7]}]
+###############################################################################
+# Environment
+###############################################################################
+set_load -pin_load 0.0060 [get_ports {uio_oe[7]}]
+set_load -pin_load 0.0060 [get_ports {uio_oe[6]}]
+set_load -pin_load 0.0060 [get_ports {uio_oe[5]}]
+set_load -pin_load 0.0060 [get_ports {uio_oe[4]}]
+set_load -pin_load 0.0060 [get_ports {uio_oe[3]}]
+set_load -pin_load 0.0060 [get_ports {uio_oe[2]}]
+set_load -pin_load 0.0060 [get_ports {uio_oe[1]}]
+set_load -pin_load 0.0060 [get_ports {uio_oe[0]}]
+set_load -pin_load 0.0060 [get_ports {uio_out[7]}]
+set_load -pin_load 0.0060 [get_ports {uio_out[6]}]
+set_load -pin_load 0.0060 [get_ports {uio_out[5]}]
+set_load -pin_load 0.0060 [get_ports {uio_out[4]}]
+set_load -pin_load 0.0060 [get_ports {uio_out[3]}]
+set_load -pin_load 0.0060 [get_ports {uio_out[2]}]
+set_load -pin_load 0.0060 [get_ports {uio_out[1]}]
+set_load -pin_load 0.0060 [get_ports {uio_out[0]}]
+set_load -pin_load 0.0060 [get_ports {uo_out[7]}]
+set_load -pin_load 0.0060 [get_ports {uo_out[6]}]
+set_load -pin_load 0.0060 [get_ports {uo_out[5]}]
+set_load -pin_load 0.0060 [get_ports {uo_out[4]}]
+set_load -pin_load 0.0060 [get_ports {uo_out[3]}]
+set_load -pin_load 0.0060 [get_ports {uo_out[2]}]
+set_load -pin_load 0.0060 [get_ports {uo_out[1]}]
+set_load -pin_load 0.0060 [get_ports {uo_out[0]}]
+set_driving_cell -lib_cell sg13cmos5l_buf_4 -pin {X} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {clk}]
+set_driving_cell -lib_cell sg13cmos5l_buf_4 -pin {X} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {ena}]
+set_driving_cell -lib_cell sg13cmos5l_buf_4 -pin {X} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {rst_n}]
+set_driving_cell -lib_cell sg13cmos5l_buf_4 -pin {X} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {ui_in[7]}]
+set_driving_cell -lib_cell sg13cmos5l_buf_4 -pin {X} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {ui_in[6]}]
+set_driving_cell -lib_cell sg13cmos5l_buf_4 -pin {X} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {ui_in[5]}]
+set_driving_cell -lib_cell sg13cmos5l_buf_4 -pin {X} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {ui_in[4]}]
+set_driving_cell -lib_cell sg13cmos5l_buf_4 -pin {X} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {ui_in[3]}]
+set_driving_cell -lib_cell sg13cmos5l_buf_4 -pin {X} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {ui_in[2]}]
+set_driving_cell -lib_cell sg13cmos5l_buf_4 -pin {X} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {ui_in[1]}]
+set_driving_cell -lib_cell sg13cmos5l_buf_4 -pin {X} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {ui_in[0]}]
+set_driving_cell -lib_cell sg13cmos5l_buf_4 -pin {X} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {uio_in[7]}]
+set_driving_cell -lib_cell sg13cmos5l_buf_4 -pin {X} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {uio_in[6]}]
+set_driving_cell -lib_cell sg13cmos5l_buf_4 -pin {X} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {uio_in[5]}]
+set_driving_cell -lib_cell sg13cmos5l_buf_4 -pin {X} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {uio_in[4]}]
+set_driving_cell -lib_cell sg13cmos5l_buf_4 -pin {X} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {uio_in[3]}]
+set_driving_cell -lib_cell sg13cmos5l_buf_4 -pin {X} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {uio_in[2]}]
+set_driving_cell -lib_cell sg13cmos5l_buf_4 -pin {X} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {uio_in[1]}]
+set_driving_cell -lib_cell sg13cmos5l_buf_4 -pin {X} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {uio_in[0]}]
+set_timing_derate -early 0.9500
+set_timing_derate -late 1.0500
+###############################################################################
+# Design Rules
+###############################################################################
+set_max_fanout 10.0000 [current_design]
+%OL_END_REPORT
+[INFO RSZ-0027] Inserted 0 sg13cmos5l_buf_1 input buffers.
++ repair_design -verbose -max_wire_length 0.0 -slew_margin 40.0 -cap_margin 60.0
+Iteration |   Area    | Resized | Buffers | Nets repaired | Remaining
+---------------------------------------------------------------------
+        0 |     +0.0% |       0 |       0 |             0 |      5144
+     1000 |     +0.1% |       0 |      24 |            26 |      4144
+     2000 |     +0.4% |       0 |      90 |            92 |      3144
+     3000 |     +0.9% |       0 |     201 |           202 |      2144
+     4000 |     +1.8% |       0 |     388 |           367 |      1144
+     5000 |     +1.8% |       0 |     388 |           399 |       144
+    final |     +1.8% |       0 |     388 |           399 |         0
+---------------------------------------------------------------------
+[INFO RSZ-0034] Found 40 slew violations.
+[INFO RSZ-0035] Found 306 fanout violations.
+[INFO RSZ-0036] Found 53 capacitance violations.
+[INFO RSZ-0038] Inserted 388 buffers in 399 nets.
+[INFO RSZ-0504] Runtime: 0.82s
+[INFO RSZ-0042] Inserted 154 tie sg13cmos5l_tielo instances.
+[INFO RSZ-0042] Inserted 623 tie sg13cmos5l_tiehi instances.
++ detailed_placement -max_displacement  500 100 
+[INFO DPL-0006] Core area: 1208172.67 um^2
+[INFO DPL-0007] Movable instances area: 74856.70 um^2
+[INFO DPL-0008] Fixed instances area within core: 98977.00 um^2
+[INFO DPL-0009] Utilization: 14.4%
+[INFO DPL-0005] Diamond search max displacement: +/- 1041 sites horizontally, +/- 26 rows vertically.
+[INFO DPL-1102] Legalizing using negotiation legalizer.
+[INFO DPL-1103] Negotiation base search window: +/-20 sites horizontally, +/-5 rows vertically 
+	Automatic search window extension enabled.
+	Search window extendable up to the max displacement cap of +/-1041 sites, +/-26 rows near walls.
+[INFO DPL-1104] NegotiationLegalizer DRC penalty: 5.
+[INFO DPL-0392] Negotiation cell height distribution (2 unique row-count(s)):
+[INFO DPL-0393]   height 1 row(s): 5449 cells
+[INFO DPL-0393]   height 32 row(s): 2 cells
+          |      Total |  Illegal |  Illegal
+Iteration | Violations |    Cells |    Sites
+---------------------------------------------
+        0 |       1823 |       495 |      1322
+        1 |          0 |         0 |         0
+Negotiation phase 1 converged at iteration 1.
+[INFO DPL-0500] Runtime: 0.12s
+Detailed Placement Analysis
+---------------------------------
+legalizer            negotiation
+total moves                5635
+total displacement      18205.7 u
+average displacement        3.3 u
+max displacement           12.8 u
+original HPWL          286657.8 u
+legalized HPWL         294502.9 u
+delta HPWL                    3 %
+
+[INFO DPL-0020] Mirrored 2526 instances
+[INFO DPL-0021] HPWL before          294502.9 u
+[INFO DPL-0022] HPWL after           291447.9 u
+[INFO DPL-0023] HPWL delta               -1.0 %
+Setting global connections for newly added cells…
+[INFO] Setting global connections...
+sram0 matched with sram0
+sram0 matched with sram0
+sram1 matched with sram1
+sram1 matched with sram1
+[INFO ODB-0403] 2330 connections made, 0 conflicts skipped.
+Updating metrics…
+Cell type report:                       Count        Area
+  Macro                                     2    98977.00
+  Buffer                                  672     6257.87
+  Timing Repair Buffer                    388     3011.90
+  Inverter                                125      680.40
+  Sequential cell                         557    27286.76
+  Multi-Input combinational cell         3707    37619.77
+  Total                                  5451   173833.70
+Writing OpenROAD database to '/home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke/runs/wokwi/33-openroad-repairdesignpostgpl/tt_um_tickertape_pfst.odb'…
+Writing netlist to '/home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke/runs/wokwi/33-openroad-repairdesignpostgpl/tt_um_tickertape_pfst.nl.v'…
+Writing powered netlist to '/home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke/runs/wokwi/33-openroad-repairdesignpostgpl/tt_um_tickertape_pfst.pnl.v'…
+Writing layout to '/home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke/runs/wokwi/33-openroad-repairdesignpostgpl/tt_um_tickertape_pfst.def'…
+Writing timing constraints to '/home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke/runs/wokwi/33-openroad-repairdesignpostgpl/tt_um_tickertape_pfst.sdc'…

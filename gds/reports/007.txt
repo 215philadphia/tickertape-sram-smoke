@@ -1,0 +1,170 @@
+Artifact: GDS_logs
+Original path: runs/wokwi/38-openroad-resizertimingpostcts/openroad-resizertimingpostcts.log
+
+set_max_fanout 10.0000 [current_design]
++ repair_timing -verbose -setup -setup_margin 0.05000000000000000277555756156289135105907917022705078125 -max_buffer_percent 50.0
+[INFO RSZ-0100] Repair move sequence: UnbufferMove SizeUpMove SwapPinsMove BufferMove CloneMove SplitLoadMove 
+[INFO RSZ-0098] No setup violations found
+[INFO RSZ-0505] Runtime: 0.46s
++ repair_timing -verbose -hold -setup_margin 0.05000000000000000277555756156289135105907917022705078125 -hold_margin 0.1 -max_buffer_percent 50.0
+[INFO RSZ-0046] Found 607 endpoints with hold violations.
+Iteration | Resized | Buffers | Cloned Gates |   Area   |   WNS   |   TNS   | Endpoint
+    final |      64 |     805 |            0 |    +7.4% |   0.101 |   0.000 | _8589_/D
+[INFO RSZ-0132] Resized 64 instances.
+[INFO RSZ-0032] Inserted 805 hold buffers.
+[INFO RSZ-0506] Runtime: 5.37s
+Iteration | Violations |    Cells |    Sites
+  Buffer                                  672     6257.87
+  Clock buffer                            104     2547.42
+  Timing Repair Buffer                   1193    16041.11
+--- LAST 150 LINES ---
+set_driving_cell -lib_cell sg13cmos5l_buf_4 -pin {X} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {uio_in[1]}]
+set_driving_cell -lib_cell sg13cmos5l_buf_4 -pin {X} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {uio_in[0]}]
+set_timing_derate -early 0.9500
+set_timing_derate -late 1.0500
+###############################################################################
+# Design Rules
+###############################################################################
+set_max_fanout 10.0000 [current_design]
+%OL_END_REPORT
++ repair_timing -verbose -setup -setup_margin 0.05000000000000000277555756156289135105907917022705078125 -max_buffer_percent 50.0
+[INFO RSZ-0100] Repair move sequence: UnbufferMove SizeUpMove SwapPinsMove BufferMove CloneMove SplitLoadMove 
+[INFO RSZ-0098] No setup violations found
+[INFO RSZ-0505] Runtime: 0.46s
++ repair_timing -verbose -hold -setup_margin 0.05000000000000000277555756156289135105907917022705078125 -hold_margin 0.1 -max_buffer_percent 50.0
+[INFO RSZ-0046] Found 607 endpoints with hold violations.
+Iteration | Resized | Buffers | Cloned Gates |   Area   |   WNS   |   TNS   | Endpoint
+--------------------------------------------------------------------------------------
+        0 |       0 |       0 |            0 |    +0.0% |  -0.475 | -38.730 | sram1/A_ADDR[4]
+       10 |       4 |      17 |            0 |    +0.2% |  -0.396 | -36.231 | sram0/A_DIN[13]
+       20 |      13 |      33 |            0 |    +0.3% |  -0.578 | -34.135 | sram0/A_DIN[12]
+       30 |      21 |      51 |            0 |    +0.5% |  -0.624 | -32.640 | sram0/A_DIN[22]
+       40 |      31 |      67 |            0 |    +0.6% |  -0.627 | -29.953 | sram0/A_DIN[21]
+       50 |      41 |      81 |            0 |    +0.7% |  -0.666 | -28.904 | sram1/A_DIN[1]
+       60 |      50 |      99 |            0 |    +0.9% |  -0.357 | -25.441 | sram0/A_DIN[17]
+       70 |      58 |     116 |            0 |    +1.0% |  -0.317 | -23.960 | sram0/A_DIN[23]
+       80 |      64 |     136 |            0 |    +1.2% |  -0.215 | -21.647 | sram1/A_ADDR[0]
+       90 |      64 |     157 |            0 |    +1.4% |  -0.128 | -20.288 | _8186_/D
+      100 |      64 |     169 |            0 |    +1.5% |  -0.116 | -19.278 | sram0/A_DIN[9]
+      110 |      64 |     179 |            0 |    +1.6% |  -0.116 | -18.363 | sram0/A_DIN[9]
+      120 |      64 |     191 |            0 |    +1.7% |  -0.116 | -17.502 | sram0/A_DIN[9]
+      130 |      64 |     207 |            0 |    +1.9% |  -0.116 | -16.378 | sram0/A_DIN[9]
+      140 |      64 |     223 |            0 |    +2.0% |  -0.116 | -15.467 | sram0/A_DIN[9]
+      150 |      64 |     233 |            0 |    +2.1% |  -0.116 | -14.726 | sram0/A_DIN[9]
+      160 |      64 |     245 |            0 |    +2.2% |  -0.116 | -14.000 | sram0/A_DIN[9]
+      170 |      64 |     259 |            0 |    +2.3% |  -0.116 | -13.391 | sram0/A_DIN[9]
+      180 |      64 |     271 |            0 |    +2.4% |  -0.116 | -12.868 | sram0/A_DIN[9]
+      190 |      64 |     291 |            0 |    +2.6% |  -0.116 | -12.159 | sram0/A_DIN[9]
+      200 |      64 |     309 |            0 |    +2.8% |  -0.116 | -11.412 | sram0/A_DIN[9]
+      210 |      64 |     321 |            0 |    +2.9% |  -0.116 | -10.920 | sram0/A_DIN[9]
+      220 |      64 |     336 |            0 |    +3.0% |  -0.116 | -10.255 | sram0/A_DIN[9]
+      230 |      64 |     347 |            0 |    +3.1% |  -0.116 |  -9.567 | sram0/A_DIN[9]
+      240 |      64 |     361 |            0 |    +3.3% |  -0.116 |  -9.122 | sram0/A_DIN[9]
+      250 |      64 |     375 |            0 |    +3.4% |  -0.116 |  -8.628 | sram0/A_DIN[9]
+      260 |      64 |     388 |            0 |    +3.5% |  -0.116 |  -8.102 | sram0/A_DIN[9]
+      270 |      64 |     396 |            0 |    +3.6% |  -0.116 |  -7.833 | sram0/A_DIN[9]
+      280 |      64 |     412 |            0 |    +3.7% |  -0.116 |  -7.530 | sram0/A_DIN[9]
+      290 |      64 |     430 |            0 |    +3.9% |  -0.116 |  -7.233 | sram0/A_DIN[9]
+      300 |      64 |     445 |            0 |    +4.1% |  -0.116 |  -7.055 | sram0/A_DIN[9]
+      310 |      64 |     462 |            0 |    +4.2% |  -0.116 |  -6.938 | sram0/A_DIN[9]
+      320 |      64 |     478 |            0 |    +4.4% |  -0.116 |  -6.775 | sram0/A_DIN[9]
+      330 |      64 |     494 |            0 |    +4.5% |  -0.116 |  -6.627 | sram0/A_DIN[9]
+      340 |      64 |     516 |            0 |    +4.7% |  -0.116 |  -6.505 | sram0/A_DIN[9]
+      350 |      64 |     529 |            0 |    +4.8% |  -0.116 |  -6.417 | sram0/A_DIN[9]
+      360 |      64 |     544 |            0 |    +5.0% |  -0.116 |  -6.343 | sram0/A_DIN[9]
+      370 |      64 |     553 |            0 |    +5.1% |  -0.116 |  -6.293 | sram0/A_DIN[9]
+      380 |      64 |     564 |            0 |    +5.2% |  -0.116 |  -6.253 | sram0/A_DIN[9]
+      390 |      64 |     573 |            0 |    +5.2% |  -0.116 |  -6.220 | sram0/A_DIN[9]
+      400 |      64 |     586 |            0 |    +5.4% |  -0.116 |  -6.215 | sram0/A_DIN[9]
+      410 |      64 |     599 |            0 |    +5.5% |  -0.116 |  -6.215 | sram0/A_DIN[9]
+      420 |      64 |     611 |            0 |    +5.6% |  -0.116 |  -6.215 | sram0/A_DIN[9]
+      430 |      64 |     620 |            0 |    +5.7% |  -0.116 |  -6.215 | sram0/A_DIN[9]
+      440 |      64 |     630 |            0 |    +5.8% |  -0.116 |  -6.215 | sram0/A_DIN[9]
+      450 |      64 |     641 |            0 |    +5.9% |  -0.116 |  -6.215 | sram0/A_DIN[9]
+      460 |      64 |     652 |            0 |    +6.0% |  -0.116 |  -6.215 | sram0/A_DIN[9]
+      470 |      64 |     662 |            0 |    +6.1% |  -0.116 |  -6.215 | sram0/A_DIN[9]
+      480 |      64 |     671 |            0 |    +6.1% |  -0.116 |  -6.215 | sram0/A_DIN[9]
+      490 |      64 |     681 |            0 |    +6.2% |  -0.116 |  -6.070 | sram0/A_DIN[9]
+      500 |      64 |     689 |            0 |    +6.3% |  -0.116 |  -5.617 | sram0/A_DIN[9]
+      510 |      64 |     697 |            0 |    +6.4% |  -0.116 |  -5.250 | sram0/A_DIN[9]
+      520 |      64 |     706 |            0 |    +6.5% |  -0.116 |  -5.023 | sram0/A_DIN[9]
+      530 |      64 |     715 |            0 |    +6.6% |  -0.116 |  -5.023 | sram0/A_DIN[9]
+      540 |      64 |     726 |            0 |    +6.7% |  -0.116 |  -5.023 | sram0/A_DIN[9]
+      550 |      64 |     732 |            0 |    +6.7% |  -0.116 |  -5.023 | sram0/A_DIN[9]
+      560 |      64 |     738 |            0 |    +6.8% |  -0.116 |  -5.023 | sram0/A_DIN[9]
+      570 |      64 |     744 |            0 |    +6.8% |  -0.116 |  -5.023 | sram0/A_DIN[9]
+      580 |      64 |     750 |            0 |    +6.9% |  -0.116 |  -5.023 | sram0/A_DIN[9]
+      590 |      64 |     757 |            0 |    +6.9% |  -0.116 |  -5.023 | sram0/A_DIN[9]
+      600 |      64 |     766 |            0 |    +7.0% |  -0.116 |  -5.023 | sram0/A_DIN[9]
+      610 |      64 |     772 |            0 |    +7.1% |  -0.109 |  -4.563 | sram0/A_DIN[29]
+      620 |      64 |     777 |            0 |    +7.1% |  -0.100 |  -3.519 | sram0/A_DIN[31]
+      630 |      64 |     781 |            0 |    +7.2% |  -0.097 |  -2.733 | sram0/A_DIN[28]
+      640 |      64 |     786 |            0 |    +7.2% |  -0.090 |  -1.794 | sram0/A_DIN[20]
+      650 |      64 |     791 |            0 |    +7.3% |  -0.081 |  -0.941 | sram0/A_DIN[18]
+      660 |      64 |     796 |            0 |    +7.3% |  -0.073 |  -0.181 | sram0/A_ADDR[1]
+      670 |      64 |     804 |            0 |    +7.4% |   0.098 |   0.000 | _8179_/D
+    final |      64 |     805 |            0 |    +7.4% |   0.101 |   0.000 | _8589_/D
+--------------------------------------------------------------------------------------
+[INFO RSZ-0132] Resized 64 instances.
+[INFO RSZ-0032] Inserted 805 hold buffers.
+[INFO RSZ-0506] Runtime: 5.37s
++ detailed_placement -max_displacement  500 100 
+[INFO DPL-0006] Core area: 1208172.67 um^2
+[INFO DPL-0007] Movable instances area: 90433.32 um^2
+[INFO DPL-0008] Fixed instances area within core: 98977.00 um^2
+[INFO DPL-0009] Utilization: 15.7%
+[INFO DPL-0005] Diamond search max displacement: +/- 1041 sites horizontally, +/- 26 rows vertically.
+[INFO DPL-1102] Legalizing using negotiation legalizer.
+[INFO DPL-1103] Negotiation base search window: +/-20 sites horizontally, +/-5 rows vertically 
+	Automatic search window extension enabled.
+	Search window extendable up to the max displacement cap of +/-1041 sites, +/-26 rows near walls.
+[INFO DPL-1104] NegotiationLegalizer DRC penalty: 5.
+[INFO DPL-0392] Negotiation cell height distribution (2 unique row-count(s)):
+[INFO DPL-0393]   height 1 row(s): 6358 cells
+[INFO DPL-0393]   height 32 row(s): 2 cells
+          |      Total |  Illegal |  Illegal
+Iteration | Violations |    Cells |    Sites
+---------------------------------------------
+        0 |       3476 |       580 |      2887
+        1 |        141 |        33 |       108
+        2 |         36 |         4 |        32
+        3 |          0 |         0 |         0
+Negotiation phase 1 converged at iteration 3.
+[INFO DPL-0500] Runtime: 0.14s
+Detailed Placement Analysis
+---------------------------------
+legalizer            negotiation
+total moves                5918
+total displacement      11157.4 u
+average displacement        1.8 u
+max displacement           26.1 u
+original HPWL          317145.9 u
+legalized HPWL         323556.5 u
+delta HPWL                    2 %
+
+[INFO DPL-0020] Mirrored 3127 instances
+[INFO DPL-0021] HPWL before          323556.5 u
+[INFO DPL-0022] HPWL after           318770.5 u
+[INFO DPL-0023] HPWL delta               -1.5 %
+Setting global connections for newly added cells…
+[INFO] Setting global connections...
+sram0 matched with sram0
+sram0 matched with sram0
+sram1 matched with sram1
+sram1 matched with sram1
+[INFO ODB-0403] 1610 connections made, 0 conflicts skipped.
+Updating metrics…
+Cell type report:                       Count        Area
+  Macro                                     2    98977.00
+  Buffer                                  672     6257.87
+  Clock buffer                            104     2547.42
+  Timing Repair Buffer                   1193    16041.11
+  Inverter                                125      680.40
+  Sequential cell                         557    27286.76
+  Multi-Input combinational cell         3707    37619.77
+  Total                                  6360   189410.32
+Writing OpenROAD database to '/home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke/runs/wokwi/38-openroad-resizertimingpostcts/tt_um_tickertape_pfst.odb'…
+Writing netlist to '/home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke/runs/wokwi/38-openroad-resizertimingpostcts/tt_um_tickertape_pfst.nl.v'…
+Writing powered netlist to '/home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke/runs/wokwi/38-openroad-resizertimingpostcts/tt_um_tickertape_pfst.pnl.v'…
+Writing layout to '/home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke/runs/wokwi/38-openroad-resizertimingpostcts/tt_um_tickertape_pfst.def'…
+Writing timing constraints to '/home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke/runs/wokwi/38-openroad-resizertimingpostcts/tt_um_tickertape_pfst.sdc'…
