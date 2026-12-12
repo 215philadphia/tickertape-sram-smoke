@@ -12,9 +12,9 @@ The competition's own motivation is the primary use. Engineers bringing up and d
 constantly need to talk to low-speed interfaces: UART consoles, SPI flash, I2C sensors, PS/2 devices, and
 debug ports such as SWD and JTAG. TickerTape-Out is a tool for that:
 
-- **Emulate either side of a protocol** by loading a table, without new hardware. Eight programs are
-  demonstrated on the chip RTL, including a PS/2 receiver the design was not built around
-  ([toolchain.md](toolchain.md#example-programs)).
+- **Emulate either side of a protocol** by loading a table, without new hardware. Every program the
+  compiler ships is run on the chip RTL, including a PS/2 receiver and a JTAG host that reads a
+  target's IDCODE, protocols the design was not built around ([toolchain.md](toolchain.md#example-programs)).
 - **Observe a live line while passing it through.** Any output can forward an input pin, directly or
   through a synchronizer, while a core parses the same signal ([architecture.md](architecture.md#pins)).
   The chip can sit between two devices, watch their traffic and flag events, without breaking the link.
@@ -65,7 +65,7 @@ Proving such properties at compile time carries over directly to full-scale desi
 
 | | TickerTape-Out | Production trading hardware |
 |---|---|---|
-| Interfaces | UART, SPI, I2C, PS/2 at kHz to low-MHz rates | 10–25 Gb Ethernet |
+| Interfaces | UART, SPI, I2C, PS/2, JTAG at kHz to low-MHz rates; 10 Mb/s Ethernet through a PHY chip | 10–25 Gb Ethernet |
 | Implementation | 130 nm ASIC, 50 MHz | FPGA, or an advanced-process ASIC |
 | Decision logic | One byte compared with one threshold | Order books, positions, many instruments |
 | Risk controls | None beyond the `VALID` gate | Required by regulation before any order reaches an exchange |

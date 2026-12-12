@@ -303,6 +303,74 @@ let spi_tgt_dsl () =
   ] @ bit_states in
   { pname = "spi_tgt_dsl"; start = "IDLE"; states; msb_first = true; terminals = [] }
 
+(* ------------------------------------------------------- JTAG IDCODE reader *)
+(* A JTAG host (IEEE 1149.1) that reads a target's 32-bit IDCODE, a protocol the
+   chip was not designed around. out[0] = TCK, out[1] = TMS, out[2] = TDI (held
+   at 1); TDO comes in on IN0. The target samples TMS and TDI on TCK's rising
+   edge and changes TDO on the falling edge, so every pulse is a low row (TMS set
+   for the coming rising edge) then a high row, and each data bit is SHIFTed in
+   at the falling edge that follows its rising edge: the 2-flop input
+   synchronizer means the sample is the TDO the target showed during the high
+   phase, before it changes.
+
+   Sequence: at least five TCK pulses with TMS = 1 (Test-Logic-Reset from any
+   TAP state, which also selects IDCODE), then TMS 0, 1, 0, 0 (Run-Test/Idle,
+   Select-DR-Scan, Capture-DR, Shift-DR), 32 data pulses LSB first with TMS = 1
+   on the last (Exit1-DR), then TMS 1, 0 (Update-DR, Run-Test/Idle). Each byte is
+   SAVEd as it completes, so the host reads four bytes with READ_SCR.
+
+   The reset loop uses LOAD only to set the bit counter (9 pulses). Bytes 0 to 2
+   loop on CNT_ZERO, read in the high-phase state because that is the first fetch
+   after the falling-edge SHIFT; when it is 0 that state stays low and SAVEs
+   instead of starting a ninth pulse. Byte 3 is unrolled because the counter
+   cannot flag the eighth bit before its rising edge, where TMS must already be 1. *)
+let jtag_idcode_dsl () =
+  let tck = 0b001 and tms = 0b010 and tdi = 0b100 in
+  let lo ?(t = 0) () = tdi lor (if t = 1 then tms else 0) in       (* TCK low *)
+  let hi ?(t = 0) () = tck lor lo ~t () in                               (* TCK high *)
+  let hw = 9 in                                                    (* half period: 10 cycles at P = 1 *)
+  let byte_states j next_byte = [
+      (* low phase before the byte's first rising edge: reset CNT to 8 *)
+      st (Printf.sprintf "LD%d" j) [] (fun _ -> load ~out:(lo ()) ~wait:hw (Printf.sprintf "H%d" j));
+      (* rising edge, unless the eighth bit was just shifted: then stay low and
+         save the byte (the counter is read here, after the falling-edge shift) *)
+      st (Printf.sprintf "H%d" j) [CntZero] (fun c ->
+          if c.(0) then save ~out:(lo ()) ~wait:hw next_byte
+          else hold ~out:(hi ()) ~wait:hw (Printf.sprintf "L%d" j));
+      (* falling edge: sample the bit the target showed while TCK was high *)
+      st (Printf.sprintf "L%d" j) [] (fun _ -> shift ~out:(lo ()) ~wait:hw (Printf.sprintf "H%d" j));
+    ] in
+  let b3 i = Printf.sprintf "B3H%d" i and b3l i = Printf.sprintf "B3L%d" i in
+  let last_byte = List.concat_map (fun i ->
+      let t = if i = 7 then 1 else 0 in
+      [ st (b3 i) [] (fun _ -> hold ~out:(hi ~t ()) ~wait:hw (b3l i));
+        (* the falling edge after bit 24+i: sample it; TMS for the next rising
+           edge is 1 only before bit 31 *)
+        st (b3l i) [] (fun _ ->
+            if i = 7 then shift ~out:(lo ~t:1 ()) ~wait:hw "UPD_H"
+            else shift ~out:(lo ~t:(if i = 6 then 1 else 0) ()) ~wait:hw (b3 (i + 1))) ])
+      (List.init 8 Fun.id) in
+  let nav = [ (* TMS for the rising edges after reset: 0 1 0 0 *)
+      ("N0", 0, "N1"); ("N1", 1, "N2"); ("N2", 0, "N3"); ("N3", 0, "LD0") ] in
+  let nav_states = List.concat_map (fun (n, t, next) -> [
+      st (n ^ "L") [] (fun _ -> hold ~out:(lo ~t ()) ~wait:hw (n ^ "H"));
+      st (n ^ "H") [] (fun _ -> hold ~out:(hi ~t ()) ~wait:hw (next ^ if next = "LD0" then "" else "L")) ])
+      nav in
+  let states = [
+    st "RST" [] (fun _ -> load ~out:(lo ~t:1 ()) ~wait:hw "RH");
+    st "RH" [] (fun _ -> hold ~out:(hi ~t:1 ()) ~wait:hw "RL");
+    st "RL" [CntZero] (fun c ->
+        if c.(0) then hold ~out:(lo ()) ~wait:hw "N0H"
+        else shift ~out:(lo ~t:1 ()) ~wait:hw "RH");
+  ] @ List.tl nav_states
+    @ byte_states 0 "LD1" @ byte_states 1 "LD2" @ byte_states 2 (b3 0)
+    @ last_byte
+    @ [ st "UPD_H" [] (fun _ -> hold ~out:(hi ~t:1 ()) ~wait:hw "SAV");   (* rising: Exit1-DR -> Update-DR *)
+        st "SAV" [] (fun _ -> save ~out:(lo ()) ~wait:hw "RTI_H");         (* byte 3 complete *)
+        st "RTI_H" [] (fun _ -> hold ~out:(hi ()) ~wait:hw "DONE");       (* rising: Update-DR -> Run-Test/Idle *)
+        st "DONE" [] (fun _ -> hold ~out:(lo ()) "DONE") ] in
+  { pname = "jtag_idcode_dsl"; start = "RST"; states; msb_first = false; terminals = ["DONE"] }
+
 (* A wait field out of range. *)
 (* ------------------------------------------- half-duplex single-wire UART (v1.1) *)
 (* One wire: out[0] on a PINMODE 3 pin, read back through IN0. Send one request
