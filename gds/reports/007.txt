@@ -1,0 +1,239 @@
+Artifact: GDS_logs
+Original path: runs/wokwi/36-openroad-cts/openroad-cts.log
+
+set_max_fanout 10.0000 [current_design]
++ clock_tree_synthesis -buf_list sg13cmos5l_buf_8 sg13cmos5l_buf_4 sg13cmos5l_buf_2 -root_buf sg13cmos5l_buf_16 -sink_clustering_size 10 -sink_clustering_enable -apply_ndr half
+[INFO CTS-0050] Root buffer is sg13cmos5l_buf_16.
+[INFO CTS-0051] Sink buffer is sg13cmos5l_buf_8.
+[INFO CTS-0052] The following clock buffers will be used for CTS:
+[INFO CTS-0049] Characterization buffer is sg13cmos5l_buf_8.
+[INFO CTS-0007] Net "clk" found for clock "clk".
+[INFO CTS-0011]  Clock net "clk" for macros has 2 sinks.
+[INFO CTS-0011]  Clock net "clk_regs" for registers has 557 sinks.
+[INFO CTS-0008] TritonCTS found 2 clock nets.
+[INFO CTS-0097] Characterization used 3 buffer(s) types.
+[INFO CTS-0201] 2 blockages from hard placement blockages and placed macros will be used.
+[INFO CTS-0027] Generating H-Tree topology for net clk.
+[INFO CTS-0028]  Total number of sinks: 2.
+[INFO CTS-0029]  Macro  sinks will be clustered in groups of up to 4 and with maximum cluster diameter of 833.3 um.
+[INFO CTS-0030]  Number of static layers: 0.
+[INFO CTS-0020]  Wire segment unit: 18900  dbu (18 um).
+[INFO CTS-0023]  Original sink region: [(634610, 421050), (1114610, 421050)].
+[INFO CTS-0024]  Normalized sink region: [(33.5772, 22.2778), (58.9741, 22.2778)].
+[INFO CTS-0025]     Width:  25.3968.
+[INFO CTS-0026]     Height: 0.0000.
+    Sinks per sub-region: 1
+[INFO CTS-0034]     Segment length (rounded): 6.
+[INFO CTS-0038]  Stop criterion found. Sink region hpwl is smaller than max wirelength (4687.887 um) and max number of sinks is 8.
+[INFO CTS-0035]  Number of sinks covered: 2.
+[INFO CTS-0201] 2 blockages from hard placement blockages and placed macros will be used.
+[INFO CTS-0027] Generating H-Tree topology for net clk_regs.
+[INFO CTS-0028]  Total number of sinks: 557.
+[INFO CTS-0060]  Register sinks will be clustered in groups of up to 8 and based on buffer max cap.
+[INFO CTS-0030]  Number of static layers: 0.
+[INFO CTS-0020]  Wire segment unit: 18900  dbu (18 um).
+[INFO CTS-0204] A clustering solution was found from clustering size of 8 and max clustering diameter of 149.
+[INFO CTS-0205] Better solution may be possible if either -sink_clustering_size, -sink_clustering_max_diameter, or both options are omitted to enable automatic clustering.
+[INFO CTS-0019]  Total number of sinks after clustering: 70.
+[INFO CTS-0024]  Normalized sink region: [(14.7714, 21.85), (50.2032, 37)].
+[INFO CTS-0025]     Width:  35.4317.
+[INFO CTS-0026]     Height: 15.1500.
+    Sinks per sub-region: 35
+[INFO CTS-0034]     Segment length (rounded): 8.
+    Sinks per sub-region: 18
+[INFO CTS-0034]     Segment length (rounded): 4.
+    Sinks per sub-region: 9
+[INFO CTS-0034]     Segment length (rounded): 4.
+    Sinks per sub-region: 5
+[INFO CTS-0034]     Segment length (rounded): 2.
+[INFO CTS-0038]  Stop criterion found. Sink region hpwl is smaller than max wirelength (4687.887 um) and max number of sinks is 8.
+[INFO CTS-0035]  Number of sinks covered: 70.
+[INFO CTS-0018]     Created 3 clock buffers.
+[INFO CTS-0012]     Minimum number of buffers in the clock path: 2.
+[INFO CTS-0013]     Maximum number of buffers in the clock path: 2.
+[INFO CTS-0015]     Created 3 clock nets.
+[INFO CTS-0016]     Fanout distribution for the current clock = 1:2..
+[INFO CTS-0017]     Max level of the clock tree: 1.
+[INFO CTS-0018]     Created 87 clock buffers.
+[INFO CTS-0012]     Minimum number of buffers in the clock path: 3.
+[INFO CTS-0013]     Maximum number of buffers in the clock path: 3.
+[INFO CTS-0015]     Created 87 clock nets.
+[INFO CTS-0016]     Fanout distribution for the current clock = 4:10, 5:7, 8:69..
+[INFO CTS-0017]     Max level of the clock tree: 4.
+[INFO CTS-0098] Clock net "clk"
+[INFO CTS-0099]  Sinks 2
+[INFO CTS-0100]  Leaf buffers 0
+[INFO CTS-0101]  Average sink wire length 1390.44 um
+[INFO CTS-0102]  Path depth 2 - 2
+[INFO CTS-0207]  Dummy loads inserted 0
+[INFO CTS-0098] Clock net "clk_regs"
+[INFO CTS-0099]  Sinks 568
+[INFO CTS-0100]  Leaf buffers 70
+[INFO CTS-0101]  Average sink wire length 342.18 um
+[INFO CTS-0102]  Path depth 2 - 3
+[INFO CTS-0207]  Dummy loads inserted 11
+[INFO CTS-0033] Balancing latency for clock clk
+[INFO CTS-0036]  inserted 2 delay buffers
+[INFO CTS-0037] Total number of delay buffers: 2
+[INFO CTS-0500] Runtime: 1.84s
+[INFO RSZ-0058] Using max wire length 4688um.
+  Buffer                                  672     6257.87
+  Clock buffer                            104     2547.42
+  Timing Repair Buffer                    388     3011.90
+Iteration | Violations |    Cells |    Sites
+  Buffer                                  672     6257.87
+  Clock buffer                            104     2547.42
+  Timing Repair Buffer                    388     3011.90
+Total number of Buffers Inserted: 90.
+Total number of Sinks: 559.
+--- LAST 150 LINES ---
+[INFO CTS-0019]  Total number of sinks after clustering: 70.
+[INFO CTS-0024]  Normalized sink region: [(14.7714, 21.85), (50.2032, 37)].
+[INFO CTS-0025]     Width:  35.4317.
+[INFO CTS-0026]     Height: 15.1500.
+ Level 1
+    Direction: Horizontal
+    Sinks per sub-region: 35
+    Sub-region size: 17.7159 X 15.1500
+[INFO CTS-0034]     Segment length (rounded): 8.
+ Level 2
+    Direction: Vertical
+    Sinks per sub-region: 18
+    Sub-region size: 17.7159 X 7.5750
+[INFO CTS-0034]     Segment length (rounded): 4.
+ Level 3
+    Direction: Horizontal
+    Sinks per sub-region: 9
+    Sub-region size: 8.8579 X 7.5750
+[INFO CTS-0034]     Segment length (rounded): 4.
+ Level 4
+    Direction: Vertical
+    Sinks per sub-region: 5
+    Sub-region size: 8.8579 X 3.7875
+[INFO CTS-0034]     Segment length (rounded): 2.
+[INFO CTS-0038]  Stop criterion found. Sink region hpwl is smaller than max wirelength (4687.887 um) and max number of sinks is 8.
+[INFO CTS-0035]  Number of sinks covered: 70.
+[INFO CTS-0018]     Created 3 clock buffers.
+[INFO CTS-0012]     Minimum number of buffers in the clock path: 2.
+[INFO CTS-0013]     Maximum number of buffers in the clock path: 2.
+[INFO CTS-0015]     Created 3 clock nets.
+[INFO CTS-0016]     Fanout distribution for the current clock = 1:2..
+[INFO CTS-0017]     Max level of the clock tree: 1.
+[INFO CTS-0018]     Created 87 clock buffers.
+[INFO CTS-0012]     Minimum number of buffers in the clock path: 3.
+[INFO CTS-0013]     Maximum number of buffers in the clock path: 3.
+[INFO CTS-0015]     Created 87 clock nets.
+[INFO CTS-0016]     Fanout distribution for the current clock = 4:10, 5:7, 8:69..
+[INFO CTS-0017]     Max level of the clock tree: 4.
+[INFO CTS-0098] Clock net "clk"
+[INFO CTS-0099]  Sinks 2
+[INFO CTS-0100]  Leaf buffers 0
+[INFO CTS-0101]  Average sink wire length 1390.44 um
+[INFO CTS-0102]  Path depth 2 - 2
+[INFO CTS-0207]  Dummy loads inserted 0
+[INFO CTS-0098] Clock net "clk_regs"
+[INFO CTS-0099]  Sinks 568
+[INFO CTS-0100]  Leaf buffers 70
+[INFO CTS-0101]  Average sink wire length 342.18 um
+[INFO CTS-0102]  Path depth 2 - 3
+[INFO CTS-0207]  Dummy loads inserted 11
+[INFO CTS-0033] Balancing latency for clock clk
+[INFO CTS-0036]  inserted 2 delay buffers
+[INFO CTS-0037] Total number of delay buffers: 2
+[INFO CTS-0500] Runtime: 1.84s
+[INFO] Repairing long wires on clock nets…
+[INFO RSZ-0058] Using max wire length 4688um.
+Setting global connections for newly added cells…
+[INFO] Setting global connections...
+sram0 matched with sram0
+sram0 matched with sram0
+sram1 matched with sram1
+sram1 matched with sram1
+[INFO ODB-0403] 208 connections made, 0 conflicts skipped.
+Updating metrics…
+Cell type report:                       Count        Area
+  Macro                                     2    98977.00
+  Buffer                                  672     6257.87
+  Clock buffer                            104     2547.42
+  Timing Repair Buffer                    388     3011.90
+  Inverter                                125      680.40
+  Sequential cell                         557    27286.76
+  Multi-Input combinational cell         3707    37619.77
+  Total                                  5555   176381.12
+Writing OpenROAD database to '/home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke/runs/wokwi/36-openroad-cts/tt_um_tickertape_pfst.odb'…
+Writing netlist to '/home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke/runs/wokwi/36-openroad-cts/tt_um_tickertape_pfst.nl.v'…
+Writing powered netlist to '/home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke/runs/wokwi/36-openroad-cts/tt_um_tickertape_pfst.pnl.v'…
+Writing layout to '/home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke/runs/wokwi/36-openroad-cts/tt_um_tickertape_pfst.def'…
+Writing timing constraints to '/home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke/runs/wokwi/36-openroad-cts/tt_um_tickertape_pfst.sdc'…
+[INFO] Legalizing…
++ detailed_placement -max_displacement  500 100 
+[INFO DPL-0006] Core area: 1208172.67 um^2
+[INFO DPL-0007] Movable instances area: 77404.12 um^2
+[INFO DPL-0008] Fixed instances area within core: 98977.00 um^2
+[INFO DPL-0009] Utilization: 14.6%
+[INFO DPL-0005] Diamond search max displacement: +/- 1041 sites horizontally, +/- 26 rows vertically.
+[INFO DPL-1102] Legalizing using negotiation legalizer.
+[INFO DPL-1103] Negotiation base search window: +/-20 sites horizontally, +/-5 rows vertically 
+	Automatic search window extension enabled.
+	Search window extendable up to the max displacement cap of +/-1041 sites, +/-26 rows near walls.
+[INFO DPL-1104] NegotiationLegalizer DRC penalty: 5.
+[INFO DPL-0392] Negotiation cell height distribution (2 unique row-count(s)):
+[INFO DPL-0393]   height 1 row(s): 5553 cells
+[INFO DPL-0393]   height 32 row(s): 2 cells
+          |      Total |  Illegal |  Illegal
+Iteration | Violations |    Cells |    Sites
+---------------------------------------------
+        0 |        583 |        73 |       510
+        1 |          8 |         4 |         4
+        2 |          0 |         0 |         0
+Negotiation phase 1 converged at iteration 2.
+[INFO DPL-0500] Runtime: 0.10s
+Detailed Placement Analysis
+---------------------------------
+legalizer            negotiation
+total moves                3129
+total displacement       6788.2 u
+average displacement        1.2 u
+max displacement           17.8 u
+original HPWL          302002.8 u
+legalized HPWL         305349.2 u
+delta HPWL                    1 %
+
+[INFO DPL-0020] Mirrored 2571 instances
+[INFO DPL-0021] HPWL before          305349.2 u
+[INFO DPL-0022] HPWL after           302191.2 u
+[INFO DPL-0023] HPWL delta               -1.0 %
+Setting global connections for newly added cells…
+[INFO] Setting global connections...
+sram0 matched with sram0
+sram0 matched with sram0
+sram1 matched with sram1
+sram1 matched with sram1
+[INFO ODB-0403] 0 connections made, 0 conflicts skipped.
+Updating metrics…
+Cell type report:                       Count        Area
+  Macro                                     2    98977.00
+  Buffer                                  672     6257.87
+  Clock buffer                            104     2547.42
+  Timing Repair Buffer                    388     3011.90
+  Inverter                                125      680.40
+  Sequential cell                         557    27286.76
+  Multi-Input combinational cell         3707    37619.77
+  Total                                  5555   176381.12
+Writing OpenROAD database to '/home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke/runs/wokwi/36-openroad-cts/tt_um_tickertape_pfst.odb'…
+Writing netlist to '/home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke/runs/wokwi/36-openroad-cts/tt_um_tickertape_pfst.nl.v'…
+Writing powered netlist to '/home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke/runs/wokwi/36-openroad-cts/tt_um_tickertape_pfst.pnl.v'…
+Writing layout to '/home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke/runs/wokwi/36-openroad-cts/tt_um_tickertape_pfst.def'…
+Writing timing constraints to '/home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke/runs/wokwi/36-openroad-cts/tt_um_tickertape_pfst.sdc'…
+%OL_CREATE_REPORT cts.rpt
+Total number of Clock Roots: 2.
+Total number of Buffers Inserted: 90.
+Total number of Clock Subnets: 90.
+Total number of Sinks: 559.
+Cells used:
+  sg13cmos5l_buf_16: 5
+  sg13cmos5l_buf_2: 1
+  sg13cmos5l_buf_8: 87
+Dummys used:
+  sg13cmos5l_buf_8: 11
+%OL_END_REPORT
