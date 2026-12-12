@@ -1,0 +1,223 @@
+Original log: gl_test/3_GL test.txt
+2026-12-12T18:27:28.7973333Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-12T18:27:28.8211615Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-12T18:27:46.6552767Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-12T18:27:52.3146304Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-12T18:28:20.1301627Z [36;1m# `make` will return success even if the tests fail, so check for failure in results.xml[0m
+2026-12-12T18:28:20.1302274Z [36;1m! grep failure results.xml[0m
+2026-12-12T18:28:20.1330609Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-12T18:28:28.4911238Z                                                             uart_rx_dsl (4 states) on core 1: frames at -1%, 0 and +1% baud error, each read back with READ_SCR.
+2026-12-12T18:30:31.6545354Z 19478520.02ns INFO     cocotb.tb                          SPI mode 0: 6 frames decoded, no protocol errors
+2026-12-12T18:30:34.6923344Z 19920120.02ns INFO     cocotb.tb                          SPI mode 1: 6 frames decoded, no protocol errors
+2026-12-12T18:30:38.1728623Z 20361720.02ns INFO     cocotb.tb                          SPI mode 2: 6 frames decoded, no protocol errors
+2026-12-12T18:30:42.0909833Z 20803320.02ns INFO     cocotb.tb                          SPI mode 3: 6 frames decoded, no protocol errors
+2026-12-12T18:31:13.6882022Z 25080790.02ns INFO     cocotb.tb                          UART RX at 115200 baud (P=2): received at -1.5%, 0 and +1.5% rate error
+2026-12-12T18:32:27.9871649Z 34197830.02ns INFO     cocotb.tb                          UART RX at 9600 baud (P=24): received at -1.5%, 0 and +1.5% rate error
+2026-12-12T18:32:57.9833474Z 38059720.02ns INFO     cocotb.tb                          control: i2c_wr_dsl at P=4 fails standard mode as expected: ['t_HD;STA', 't_SU;STO']
+2026-12-12T18:34:43.5737046Z 60115555.02ns INFO     cocotb.tb                          TX ['0x0', '0xff', '0xa5']: 88 bits, 9100 ns on the wire, worst edge error 0 ps, start of idle 300 ns after the last bit
+2026-12-12T18:34:43.7520213Z 60153255.02ns INFO     cocotb.tb                          TX ['0x12', '0x34', '0x56']: 88 bits, 9100 ns on the wire, worst edge error 0 ps, start of idle 300 ns after the last bit
+2026-12-12T18:34:43.8946108Z 60183755.02ns INFO     cocotb.tb                          TX ['0x81']: 72 bits, 7500 ns on the wire, worst edge error 0 ps, start of idle 300 ns after the last bit
+2026-12-12T18:34:44.0546416Z 60217855.02ns INFO     cocotb.tb                          TX ['0xfe', '0x1']: 80 bits, 8300 ns on the wire, worst edge error 0 ps, start of idle 300 ns after the last bit
+2026-12-12T18:34:44.2339547Z 60255555.02ns INFO     cocotb.tb                          TX ['0x55', '0xaa', '0xf']: 88 bits, 9100 ns on the wire, worst edge error 0 ps, start of idle 300 ns after the last bit
+2026-12-12T18:35:45.1551606Z                                                           ** TESTS=27 PASS=25 FAIL=0 SKIP=2                        71042163.34         442.25     160636.62  **
+--- LAST 200 LINES ---
+2026-12-12T18:28:33.1838125Z 1622390.01ns INFO     cocotb.regression                  running test_programs.test_compiled_spi_tx (8/27)
+2026-12-12T18:28:33.1839690Z                                                              spi_tx_dsl (4 states) on core 0, P=4: mode 0 frames (CS, SCK, MOSI on uio[2:0]).
+2026-12-12T18:28:35.6526759Z 2059360.01ns INFO     cocotb.regression                  test_programs.test_compiled_spi_tx passed
+2026-12-12T18:28:35.6529773Z 2059360.01ns INFO     cocotb.regression                  running test_programs.test_compiled_i2c_write (9/27)
+2026-12-12T18:28:35.6530654Z                                                              i2c_wr_dsl (14 states) on core 0, open drain: write 6 bytes to 0x50, then a NACKed address; DONE each time.
+2026-12-12T18:28:43.9384991Z 3328090.01ns INFO     cocotb.regression                  test_programs.test_compiled_i2c_write passed
+2026-12-12T18:28:43.9390728Z 3328090.01ns INFO     cocotb.regression                  running test_programs.test_compiled_nanotick (10/27)
+2026-12-12T18:28:43.9391330Z                                                              Both cores, no host in the loop: core 0 receives prices over UART (uart_rx_dsl), the comparator
+2026-12-12T18:28:51.7041112Z 4477700.01ns INFO     cocotb.regression                  test_programs.test_compiled_nanotick passed
+2026-12-12T18:28:51.7047603Z 4477700.01ns INFO     cocotb.regression                  running test_programs.test_compiled_half_duplex (11/27)
+2026-12-12T18:28:51.7048698Z                                                              hd_uart_dsl (6 states) on one wire, uio[0] in PINMODE 3: send a request, release the wire,
+2026-12-12T18:28:55.2530288Z 5101990.01ns INFO     cocotb.regression                  test_programs.test_compiled_half_duplex passed
+2026-12-12T18:28:55.2539403Z 5101990.01ns INFO     cocotb.regression                  running test_programs.test_compiled_ps2_rx (12/27)
+2026-12-12T18:28:55.2540251Z                                                              ps2_rx_dsl (39 states, a protocol the chip was not designed for) on core 0: CLK on uio[1],
+2026-12-12T18:29:14.5041952Z 8188600.01ns INFO     cocotb.regression                  test_programs.test_compiled_ps2_rx passed
+2026-12-12T18:29:14.5047406Z 8188600.01ns INFO     cocotb.regression                  running test_programs.test_compiled_spi_target (13/27)
+2026-12-12T18:29:14.5048296Z                                                              spi_tgt_dsl (the other side of spi_tx_dsl) on core 0: mode 0 target, MISO on uio[0] in PINMODE 3 (released when
+2026-12-12T18:29:25.2423408Z 9920090.01ns INFO     cocotb.regression                  test_programs.test_compiled_spi_target passed
+2026-12-12T18:29:25.2426760Z 9920090.01ns INFO     cocotb.regression                  running test_programs.test_compiled_jtag_idcode (14/27)
+2026-12-12T18:29:25.2427781Z                                                              jtag_idcode_dsl (39 states, a protocol the chip was not designed around) on core 0, P=8: a
+2026-12-12T18:29:44.5366003Z 12935620.01ns WARNING  py.warnings                        /home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke/test/test_programs.py:501: DeprecationWarning: `task.kill()` is deprecated in favor of `task.cancel()`
+2026-12-12T18:29:44.5367621Z                                                             tgt.task.kill()
+2026-12-12T18:29:44.5822798Z 12942780.01ns INFO     cocotb.tb                          IDCODE 0x4ba00477 read from TAP state SHIR: 47 TCK pulses
+2026-12-12T18:29:45.8093175Z 13122660.01ns INFO     cocotb.tb                          IDCODE 0x1234567f read from TAP state PADR: 47 TCK pulses
+2026-12-12T18:29:47.0399316Z 13302540.01ns INFO     cocotb.tb                          IDCODE 0x80000001 read from TAP state TLR: 47 TCK pulses
+2026-12-12T18:29:47.0400768Z 13302540.01ns INFO     cocotb.regression                  test_programs.test_compiled_jtag_idcode passed
+2026-12-12T18:29:47.0406968Z 13302540.01ns INFO     cocotb.regression                  running test_programs.test_compiled_swd_read (15/27)
+2026-12-12T18:29:47.0407944Z                                                               swd_read_dsl (a two-wire debug port with one bidirectional line, not designed for) on core 0,
+2026-12-12T18:30:13.9088474Z 17321070.01ns WARNING  py.warnings                        /home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke/test/test_programs.py:586: DeprecationWarning: `task.kill()` is deprecated in favor of `task.cancel()`
+2026-12-12T18:30:13.9090455Z                                                             target.task.kill()
+2026-12-12T18:30:13.9528529Z 17328230.01ns INFO     cocotb.tb                          SWD read 0xa5 -> 0x2ba01477 in 109 clocks
+2026-12-12T18:30:16.6527751Z 17722630.01ns INFO     cocotb.tb                          SWD read 0x8d -> 0xf0000040 in 109 clocks
+2026-12-12T18:30:22.9531333Z 18379630.01ns INFO     cocotb.tb                          SWD read with target answer wait: aborted with FLAG in 76 clocks
+2026-12-12T18:30:27.4485254Z 19036630.01ns INFO     cocotb.tb                          SWD read with target answer None: aborted with FLAG in 76 clocks
+2026-12-12T18:30:27.4485959Z 19036630.01ns INFO     cocotb.regression                  test_programs.test_compiled_swd_read passed
+2026-12-12T18:30:27.4491324Z 19036630.01ns INFO     cocotb.regression                  running test_programs.test_compiled_spi_modes (16/27)
+2026-12-12T18:30:27.4491982Z                                                               spi_tx_dsl (mode 0) and spi_tx_m1..m3_dsl: one generator for all four SPI modes (5 states
+2026-12-12T18:30:31.6545354Z 19478520.02ns INFO     cocotb.tb                          SPI mode 0: 6 frames decoded, no protocol errors
+2026-12-12T18:30:34.6923344Z 19920120.02ns INFO     cocotb.tb                          SPI mode 1: 6 frames decoded, no protocol errors
+2026-12-12T18:30:38.1728623Z 20361720.02ns INFO     cocotb.tb                          SPI mode 2: 6 frames decoded, no protocol errors
+2026-12-12T18:30:42.0909833Z 20803320.02ns INFO     cocotb.tb                          SPI mode 3: 6 frames decoded, no protocol errors
+2026-12-12T18:30:42.0910786Z 20803320.02ns INFO     cocotb.regression                  test_programs.test_compiled_spi_modes passed
+2026-12-12T18:30:42.0915191Z 20803320.02ns INFO     cocotb.regression                  running test_programs.test_compiled_uart_baud_rates (17/27)
+2026-12-12T18:30:42.0915882Z                                                               uart_tx_std_dsl and uart_rx_std_dsl (bit = P x 217 cycles): one table per direction for every
+2026-12-12T18:30:45.1906379Z 21099290.02ns INFO     cocotb.tb                          UART TX at 230400 baud (P=1): decoded
+2026-12-12T18:30:47.5846520Z 21490450.02ns INFO     cocotb.tb                          UART TX at 115200 baud (P=2): decoded
+2026-12-12T18:31:05.8514065Z 23982310.02ns INFO     cocotb.tb                          UART TX at 9600 baud (P=24): decoded
+2026-12-12T18:31:13.6882022Z 25080790.02ns INFO     cocotb.tb                          UART RX at 115200 baud (P=2): received at -1.5%, 0 and +1.5% rate error
+2026-12-12T18:32:27.9871649Z 34197830.02ns INFO     cocotb.tb                          UART RX at 9600 baud (P=24): received at -1.5%, 0 and +1.5% rate error
+2026-12-12T18:32:28.0212204Z 34202750.02ns INFO     cocotb.regression                  test_programs.test_compiled_uart_baud_rates passed
+2026-12-12T18:32:28.0220450Z 34202750.02ns INFO     cocotb.regression                  running test_programs.test_compiled_i2c_speeds (18/27)
+2026-12-12T18:32:28.0221530Z                                                               i2c_wr_dsl at P=1 (fast mode, 400 kHz) and i2c_wr_std_dsl at P=4 (standard mode, 100 kHz): each
+2026-12-12T18:32:37.1222165Z 35345400.02ns INFO     cocotb.tb                          I2C fast mode: i2c_wr_dsl at P=1, SCL 388 kHz, all timing minimums met
+2026-12-12T18:32:47.5123484Z 36702560.02ns INFO     cocotb.tb                          I2C standard mode: i2c_wr_std_dsl at P=4, SCL 99 kHz, all timing minimums met
+2026-12-12T18:32:57.9833474Z 38059720.02ns INFO     cocotb.tb                          control: i2c_wr_dsl at P=4 fails standard mode as expected: ['t_HD;STA', 't_SU;STO']
+2026-12-12T18:32:57.9834672Z 38059720.02ns INFO     cocotb.regression                  test_programs.test_compiled_i2c_speeds passed
+2026-12-12T18:32:57.9839475Z 38059720.02ns INFO     cocotb.regression                  running test_programs.test_concurrent_protocols (19/27)
+2026-12-12T18:32:57.9840126Z                                                               Two unrelated protocols at once, no host in either data path: core 0 runs an SPI controller in
+2026-12-12T18:33:07.6227548Z 39351130.02ns INFO     cocotb.tb                          concurrent: SPI frames finished when each UART byte arrived: [2, 3, 3]
+2026-12-12T18:33:07.6228941Z 39351130.02ns INFO     cocotb.regression                  test_programs.test_concurrent_protocols passed
+2026-12-12T18:33:07.6234380Z 39351130.02ns INFO     cocotb.regression                  running test_ethernet.test_eth_nlp (20/27)
+2026-12-12T18:33:07.6235009Z                                                               Link test pulses from the tables alone: 100 ns wide, 16.000 ms apart, positive only, host idle.
+2026-12-12T18:34:31.0282629Z 57444492.52ns INFO     cocotb.tb                          NLP: 2 pulses, widths [100000] ps, gaps [16000000000] ps
+2026-12-12T18:34:31.0283446Z 57444492.52ns INFO     cocotb.regression                  test_ethernet.test_eth_nlp passed
+2026-12-12T18:34:31.0288645Z 57444492.52ns INFO     cocotb.regression                  running test_ethernet.test_eth_tx (21/27)
+2026-12-12T18:34:31.0289264Z                                                               Preamble, SFD and 1 to 3 host-pushed bytes as Manchester code at 10 Mb/s, then the start of idle.
+2026-12-12T18:34:43.5737046Z 60115555.02ns INFO     cocotb.tb                          TX ['0x0', '0xff', '0xa5']: 88 bits, 9100 ns on the wire, worst edge error 0 ps, start of idle 300 ns after the last bit
+2026-12-12T18:34:43.7520213Z 60153255.02ns INFO     cocotb.tb                          TX ['0x12', '0x34', '0x56']: 88 bits, 9100 ns on the wire, worst edge error 0 ps, start of idle 300 ns after the last bit
+2026-12-12T18:34:43.8946108Z 60183755.02ns INFO     cocotb.tb                          TX ['0x81']: 72 bits, 7500 ns on the wire, worst edge error 0 ps, start of idle 300 ns after the last bit
+2026-12-12T18:34:44.0546416Z 60217855.02ns INFO     cocotb.tb                          TX ['0xfe', '0x1']: 80 bits, 8300 ns on the wire, worst edge error 0 ps, start of idle 300 ns after the last bit
+2026-12-12T18:34:44.2339547Z 60255555.02ns INFO     cocotb.tb                          TX ['0x55', '0xaa', '0xf']: 88 bits, 9100 ns on the wire, worst edge error 0 ps, start of idle 300 ns after the last bit
+2026-12-12T18:34:44.2742967Z 60264505.02ns INFO     cocotb.regression                  test_ethernet.test_eth_tx passed
+2026-12-12T18:34:44.2744009Z 60264505.02ns INFO     cocotb.regression                  running test_ethernet.test_eth_sfd (22/27)
+2026-12-12T18:34:44.2744823Z                                                               Frame-start pulse 150..175 ns after the SFD's last edge, with up to +-11 ns of jitter; line passed through.
+2026-12-12T18:35:00.6830462Z 63560408.20ns INFO     cocotb.tb                          SFD jitter +-0 ns (uniform), dcd +0 ns: 10/10 ok
+2026-12-12T18:35:00.6831386Z 63560408.20ns INFO     cocotb.tb                          SFD jitter +-4 ns (uniform), dcd +0 ns: 10/10 ok
+2026-12-12T18:35:00.6831882Z 63560408.20ns INFO     cocotb.tb                          SFD jitter +-8 ns (uniform), dcd +0 ns: 10/10 ok
+2026-12-12T18:35:00.6832344Z 63560408.20ns INFO     cocotb.tb                          SFD jitter +-11 ns (uniform), dcd +0 ns: 10/10 ok
+2026-12-12T18:35:00.6833126Z 63560408.20ns INFO     cocotb.tb                          SFD jitter +-0 ns (uniform), dcd +8 ns: 10/10 ok
+2026-12-12T18:35:00.6946073Z 63560408.20ns INFO     cocotb.tb                          SFD jitter +-0 ns (uniform), dcd -8 ns: 10/10 ok
+2026-12-12T18:35:00.6946938Z 63560408.20ns INFO     cocotb.tb                          SFD jitter +-6 ns (gauss), dcd +4 ns: 10/10 ok
+2026-12-12T18:35:00.6947736Z 63560408.20ns INFO     cocotb.tb                          SFD jitter +-6 ns (gauss), dcd -4 ns: 10/10 ok
+2026-12-12T18:35:01.6727293Z 63762024.85ns INFO     cocotb.tb                          SFD beyond the limit, jitter +-16 ns: 10/10 ok ([])
+2026-12-12T18:35:01.6730181Z 63762024.85ns INFO     cocotb.tb                          SFD beyond the limit, jitter +-20 ns: 6/10 ok (['miss', 'wrong'])
+2026-12-12T18:35:01.7600519Z 63780593.34ns INFO     cocotb.regression                  test_ethernet.test_eth_sfd passed
+2026-12-12T18:35:01.7607239Z 63780593.34ns INFO     cocotb.regression                  skipping test_ethernet.test_eth_planted_bugs (23/27)
+2026-12-12T18:35:01.7607739Z                                                               Each program broken in at least two ways; every break must be reported by the checker of its test.
+2026-12-12T18:35:01.7619771Z 63780593.34ns INFO     cocotb.regression                  running test_mii.test_mii_arp (24/27)
+2026-12-12T18:35:01.7620253Z                                                               A gratuitous ARP request sent over MII: every field, the FCS and the signal timing as a PHY sees them.
+2026-12-12T18:35:15.1217456Z 65904743.34ns INFO     cocotb.tb                          MII ARP: 6 frames of 64 bytes correct; worst setup 185 ns, worst hold 197 ns against a 400 ns nibble
+2026-12-12T18:35:15.1218439Z 65904743.34ns INFO     cocotb.regression                  test_mii.test_mii_arp passed
+2026-12-12T18:35:15.1226702Z 65904743.34ns INFO     cocotb.regression                  running test_mii.test_mii_udp (25/27)
+2026-12-12T18:35:15.1227463Z                                                               A different frame by loading a different table: a UDP datagram with a valid IPv4 header checksum.
+2026-12-12T18:35:29.4416117Z 68401053.34ns INFO     cocotb.tb                          MII UDP: payload b'TickerTape-Out\n' in a 64-byte frame, IPv4 checksum valid
+2026-12-12T18:35:29.4416837Z 68401053.34ns INFO     cocotb.regression                  test_mii.test_mii_udp passed
+2026-12-12T18:35:29.4420446Z 68401053.34ns INFO     cocotb.regression                  running test_mii.test_mii_clock_tolerance (26/27)
+2026-12-12T18:35:29.4420926Z                                                               The PHY clock is only lined up once per frame; show how far off-frequency it may be.
+2026-12-12T18:35:39.8267206Z 70180563.34ns INFO     cocotb.tb                          MII clock offset  -200 ppm: 2/2 frames correct, smallest margin 171 ns
+2026-12-12T18:35:40.7064263Z 70352883.34ns INFO     cocotb.tb                          MII clock offset  +200 ppm: 2/2 frames correct, smallest margin 187 ns
+2026-12-12T18:35:42.4975112Z 70525203.34ns INFO     cocotb.tb                          MII clock offset -1000 ppm: 2/2 frames correct, smallest margin 134 ns
+2026-12-12T18:35:43.3778612Z 70697523.34ns INFO     cocotb.tb                          MII clock offset +1000 ppm: 2/2 frames correct, smallest margin 145 ns
+2026-12-12T18:35:44.2654797Z 70869843.34ns INFO     cocotb.tb                          MII clock offset -3000 ppm: 0/2 frames correct, smallest margin 12 ns
+2026-12-12T18:35:45.1506065Z 71042163.34ns INFO     cocotb.tb                          MII clock offset +3000 ppm: 0/2 frames correct, smallest margin 32 ns
+2026-12-12T18:35:45.1507842Z 71042163.34ns INFO     cocotb.regression                  test_mii.test_mii_clock_tolerance passed
+2026-12-12T18:35:45.1513145Z 71042163.34ns INFO     cocotb.regression                  skipping test_mii.test_mii_planted_bugs (27/27)
+2026-12-12T18:35:45.1513949Z                                                               Four ways to break the transmitter; the PHY-side checker must object to each.
+2026-12-12T18:35:45.1520932Z 71042163.34ns INFO     cocotb.regression                  *****************************************************************************************************
+2026-12-12T18:35:45.1521553Z                                                           ** TEST                                         STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+2026-12-12T18:35:45.1522617Z                                                           *****************************************************************************************************
+2026-12-12T18:35:45.1523272Z                                                           ** test_pfst.test_registers                      PASS       94330.00           0.63     150387.53  **
+2026-12-12T18:35:45.1523991Z                                                           ** test_pfst.test_table                          PASS      288770.00           1.60     180806.89  **
+2026-12-12T18:35:45.1524712Z                                                           ** test_pfst.test_uart_tx                        PASS      294170.00           1.66     176999.63  **
+2026-12-12T18:35:45.1525329Z                                                           ** test_pfst.test_passthrough                    PASS        9930.00           0.06     176025.69  **
+2026-12-12T18:35:45.1526258Z                                                           ** test_pfst.test_row_controlled_pins            PASS       68050.00           0.38     181101.78  **
+2026-12-12T18:35:45.1527471Z                                                           ** test_programs.test_compiled_uart_tx           PASS      227410.00           1.27     179421.96  **
+2026-12-12T18:35:45.1528678Z                                                           ** test_programs.test_compiled_uart_rx           PASS      639730.00           4.69     136357.61  **
+2026-12-12T18:35:45.1529906Z                                                           ** test_programs.test_compiled_spi_tx            PASS      436970.00           2.47     177024.53  **
+2026-12-12T18:35:45.1531141Z                                                           ** test_programs.test_compiled_i2c_write         PASS     1268730.00           8.29     153131.97  **
+2026-12-12T18:35:45.1532606Z                                                           ** test_programs.test_compiled_nanotick          PASS     1149610.00           7.76     148059.66  **
+2026-12-12T18:35:45.1533880Z                                                           ** test_programs.test_compiled_half_duplex       PASS      624290.00           3.55     175972.10  **
+2026-12-12T18:35:45.1535138Z                                                           ** test_programs.test_compiled_ps2_rx            PASS     3086610.00          19.25     160345.89  **
+2026-12-12T18:35:45.1536457Z                                                           ** test_programs.test_compiled_spi_target        PASS     1731490.00          10.74     161265.93  **
+2026-12-12T18:35:45.1537787Z                                                           ** test_programs.test_compiled_jtag_idcode       PASS     3382450.00          21.80     155181.29  **
+2026-12-12T18:35:45.1539106Z                                                           ** test_programs.test_compiled_swd_read          PASS     5734090.00          40.41     141906.40  **
+2026-12-12T18:35:45.1540359Z                                                           ** test_programs.test_compiled_spi_modes         PASS     1766690.00          14.64     120664.08  **
+2026-12-12T18:35:45.1541644Z                                                           ** test_programs.test_compiled_uart_baud_rates   PASS    13399430.00         105.93     126493.92  **
+2026-12-12T18:35:45.1543296Z                                                           ** test_programs.test_compiled_i2c_speeds        PASS     3856970.00          29.96     128733.65  **
+2026-12-12T18:35:45.1544599Z                                                           ** test_programs.test_concurrent_protocols       PASS     1291410.00           9.64     133985.52  **
+2026-12-12T18:35:45.1545825Z                                                           ** test_ethernet.test_eth_nlp                    PASS    18093362.50          83.40     216935.19  **
+2026-12-12T18:35:45.1546717Z                                                           ** test_ethernet.test_eth_tx                     PASS     2820012.50          13.25     212909.35  **
+2026-12-12T18:35:45.1547512Z                                                           ** test_ethernet.test_eth_sfd                    PASS     3516088.32          17.49     201089.58  **
+2026-12-12T18:35:45.1548131Z                                                           ** test_ethernet.test_eth_planted_bugs           SKIP           0.00           0.00          -.--  **
+2026-12-12T18:35:45.1548842Z                                                           ** test_mii.test_mii_arp                         PASS     2124150.00          13.36     158998.04  **
+2026-12-12T18:35:45.1549375Z                                                           ** test_mii.test_mii_udp                         PASS     2496310.00          14.32     174338.87  **
+2026-12-12T18:35:45.1549962Z                                                           ** test_mii.test_mii_clock_tolerance             PASS     2641110.00          15.71     168131.29  **
+2026-12-12T18:35:45.1550569Z                                                           ** test_mii.test_mii_planted_bugs                SKIP           0.00           0.00          -.--  **
+2026-12-12T18:35:45.1551084Z                                                           *****************************************************************************************************
+2026-12-12T18:35:45.1551606Z                                                           ** TESTS=27 PASS=25 FAIL=0 SKIP=2                        71042163.34         442.25     160636.62  **
+2026-12-12T18:35:45.1552157Z                                                           *****************************************************************************************************
+2026-12-12T18:35:45.1866254Z FST info: dumpfile tb.fst opened for output.
+2026-12-12T18:35:45.5729792Z make[1]: Leaving directory '/home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke/test'
+2026-12-12T18:35:45.5752068Z ##[end-action id=__TinyTapeout_tt-gds-action.__run_6;outcome=success;conclusion=success;duration_ms=445446]
+2026-12-12T18:35:45.5754634Z ##[start-action display=Upload Waveform and Test Results;id=__TinyTapeout_tt-gds-action.__actions_upload-artifact]
+2026-12-12T18:35:45.5783761Z ##[group]Run actions/upload-artifact@v7
+2026-12-12T18:35:45.5783999Z with:
+2026-12-12T18:35:45.5784162Z   name: gatelevel_test_results
+2026-12-12T18:35:45.5784406Z   path: test/tb.vcd
+test/tb.fst
+test/results.xml
+test/output/*
+
+2026-12-12T18:35:45.5784685Z   if-no-files-found: warn
+2026-12-12T18:35:45.5784876Z   compression-level: 6
+2026-12-12T18:35:45.5785045Z   overwrite: false
+2026-12-12T18:35:45.5785225Z   include-hidden-files: false
+2026-12-12T18:35:45.5785402Z   archive: true
+2026-12-12T18:35:45.5785555Z env:
+2026-12-12T18:35:45.5785698Z   PDK: ihp-sg13cmos5l
+2026-12-12T18:35:45.5785867Z   PDK_ROOT: /home/runner/pdk
+2026-12-12T18:35:45.5786052Z   PDK_SOURCE: IHP-Open-PDK
+2026-12-12T18:35:45.5786259Z   PDK_VERSION: 2bbec755dc67ca3db0261c3d6163e15735d66710
+2026-12-12T18:35:45.5786547Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-12T18:35:45.5786852Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-12T18:35:45.5787157Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-12T18:35:45.5787440Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-12T18:35:45.5787713Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-12T18:35:45.5787988Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-12T18:35:45.5788227Z ##[endgroup]
+2026-12-12T18:35:45.6903078Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-12T18:35:45.6904807Z The least common ancestor is /home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke/test. This will be the root directory of the artifact
+2026-12-12T18:35:45.6905522Z With the provided path, there will be 2 files uploaded
+2026-12-12T18:35:45.6908194Z Artifact name is valid!
+2026-12-12T18:35:45.6908838Z Root directory input is valid!
+2026-12-12T18:35:46.0935393Z Uploading artifact: gatelevel_test_results.zip
+2026-12-12T18:35:46.0961561Z Beginning upload of artifact content to blob storage
+2026-12-12T18:35:47.3345119Z Uploaded bytes 4096471
+2026-12-12T18:35:47.4263998Z Finished uploading artifact content to blob storage!
+2026-12-12T18:35:47.4264686Z SHA256 digest of uploaded artifact is c6017e6c80e8a89f8bc4864d458911e6377ac6901eadb6a4b4cd3ee309e7441a
+2026-12-12T18:35:47.4265496Z Finalizing artifact upload
+2026-12-12T18:35:47.9462062Z Artifact gatelevel_test_results successfully finalized. Artifact ID 16631819148
+2026-12-12T18:35:47.9462849Z Artifact gatelevel_test_results has been successfully uploaded! Final size is 4096471 bytes. Artifact ID is 16631819148
+2026-12-12T18:35:47.9466294Z Artifact download URL: https://github.com/215philadphia/tickertape-sram-smoke/actions/runs/49006971615/artifacts/16631819148
+2026-12-12T18:35:47.9537280Z ##[end-action id=__TinyTapeout_tt-gds-action.__actions_upload-artifact;outcome=success;conclusion=success;duration_ms=2378]
+2026-12-12T18:35:47.9539583Z ##[start-action display=Test Summary;id=__TinyTapeout_tt-gds-action.__test-summary_action]
+2026-12-12T18:35:47.9560565Z ##[group]Run test-summary/action@v2.6
+2026-12-12T18:35:47.9560776Z with:
+2026-12-12T18:35:47.9560935Z   paths: test/results.xml
+2026-12-12T18:35:47.9561103Z env:
+2026-12-12T18:35:47.9561244Z   PDK: ihp-sg13cmos5l
+2026-12-12T18:35:47.9561418Z   PDK_ROOT: /home/runner/pdk
+2026-12-12T18:35:47.9561618Z   PDK_SOURCE: IHP-Open-PDK
+2026-12-12T18:35:47.9561838Z   PDK_VERSION: 2bbec755dc67ca3db0261c3d6163e15735d66710
+2026-12-12T18:35:47.9562163Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-12T18:35:47.9562677Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-12T18:35:47.9563001Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-12T18:35:47.9563277Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-12T18:35:47.9563563Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-12T18:35:47.9563842Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-12T18:35:47.9564076Z ##[endgroup]
+2026-12-12T18:35:48.0056446Z ##[end-action id=__TinyTapeout_tt-gds-action.__test-summary_action;outcome=success;conclusion=success;duration_ms=51]

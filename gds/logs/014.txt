@@ -1,0 +1,106 @@
+Original log: gl_test/2_checkout repo.txt
+--- LAST 200 LINES ---
+﻿2026-12-12T18:27:20.4948967Z ##[group]Run actions/checkout@v6
+2026-12-12T18:27:20.4950042Z with:
+2026-12-12T18:27:20.4950688Z   submodules: recursive
+2026-12-12T18:27:20.4951526Z   repository: 215philadphia/tickertape-sram-smoke
+2026-12-12T18:27:20.4957908Z   token: ***
+2026-12-12T18:27:20.4958582Z   ssh-strict: true
+2026-12-12T18:27:20.4959297Z   ssh-user: git
+2026-12-12T18:27:20.4959975Z   persist-credentials: true
+2026-12-12T18:27:20.4960704Z   clean: true
+2026-12-12T18:27:20.4961401Z   sparse-checkout-cone-mode: true
+2026-12-12T18:27:20.4962172Z   fetch-depth: 1
+2026-12-12T18:27:20.4962976Z   fetch-tags: false
+2026-12-12T18:27:20.4963676Z   show-progress: true
+2026-12-12T18:27:20.4964352Z   lfs: false
+2026-12-12T18:27:20.4965021Z   set-safe-directory: true
+2026-12-12T18:27:20.4965787Z   allow-unsafe-pr-checkout: false
+2026-12-12T18:27:20.4966756Z ##[endgroup]
+2026-12-12T18:27:23.9121365Z Syncing repository: 215philadphia/tickertape-sram-smoke
+2026-12-12T18:27:23.9123083Z ##[group]Getting Git version info
+2026-12-12T18:27:23.9123719Z Working directory is '/home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke'
+2026-12-12T18:27:23.9124883Z [command]/usr/bin/git version
+2026-12-12T18:27:24.2415418Z git version 2.56.1
+2026-12-12T18:27:24.2432993Z ##[endgroup]
+2026-12-12T18:27:24.2445188Z Temporarily overriding HOME='/home/runner/work/_temp/ecc9377a-45a2-4898-b0bd-fe9152d369ab' before making global git config changes
+2026-12-12T18:27:24.2446275Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-12T18:27:24.2449743Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke
+2026-12-12T18:27:24.3021201Z Deleting the contents of '/home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke'
+2026-12-12T18:27:24.3025499Z ##[group]Determining repository object format
+2026-12-12T18:27:24.3026676Z ##[endgroup]
+2026-12-12T18:27:24.3027252Z ##[group]Initializing the repository
+2026-12-12T18:27:24.3031200Z [command]/usr/bin/git init /home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke
+2026-12-12T18:27:24.4216876Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-12T18:27:24.4217629Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-12T18:27:24.4218237Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-12T18:27:24.4218602Z hint: call:
+2026-12-12T18:27:24.4218839Z hint:
+2026-12-12T18:27:24.4219123Z hint: 	git config --global init.defaultBranch <name>
+2026-12-12T18:27:24.4219406Z hint:
+2026-12-12T18:27:24.4219698Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-12T18:27:24.4220212Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-12T18:27:24.4220636Z hint:
+2026-12-12T18:27:24.4220904Z hint: 	git branch -m <name>
+2026-12-12T18:27:24.4221135Z hint:
+2026-12-12T18:27:24.4221490Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-12T18:27:24.4222809Z Initialized empty Git repository in /home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke/.git/
+2026-12-12T18:27:24.4231334Z [command]/usr/bin/git remote add origin https://github.com/215philadphia/tickertape-sram-smoke
+2026-12-12T18:27:24.4277353Z ##[endgroup]
+2026-12-12T18:27:24.4277861Z ##[group]Disabling automatic garbage collection
+2026-12-12T18:27:24.4280025Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-12T18:27:24.4304767Z ##[endgroup]
+2026-12-12T18:27:24.4305223Z ##[group]Setting up auth
+2026-12-12T18:27:24.4306080Z Removing SSH command configuration
+2026-12-12T18:27:24.4309952Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-12T18:27:24.4337406Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-12T18:27:24.7808486Z Removing HTTP extra header
+2026-12-12T18:27:24.7815383Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-12T18:27:24.7841582Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-12T18:27:24.7989453Z Removing includeIf entries pointing to credentials config files
+2026-12-12T18:27:24.7994056Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-12T18:27:24.8019781Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-12T18:27:24.8170057Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-4fa23d1d-33fe-4738-a5ff-76a3cbb189d7.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-12T18:27:24.8197765Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke/.git.path /home/runner/work/_temp/git-credentials-4fa23d1d-33fe-4738-a5ff-76a3cbb189d7.config
+2026-12-12T18:27:24.8220728Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-4fa23d1d-33fe-4738-a5ff-76a3cbb189d7.config
+2026-12-12T18:27:24.8249880Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-4fa23d1d-33fe-4738-a5ff-76a3cbb189d7.config
+2026-12-12T18:27:24.8279288Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-4fa23d1d-33fe-4738-a5ff-76a3cbb189d7.config
+2026-12-12T18:27:24.8298621Z ##[endgroup]
+2026-12-12T18:27:24.8299189Z ##[group]Fetching the repository
+2026-12-12T18:27:24.8305361Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +04d303a9db12274f209c9c894f124d56838f64cf:refs/remotes/origin/fyi-standard-settings
+2026-12-12T18:27:25.2887032Z From https://github.com/215philadphia/tickertape-sram-smoke
+2026-12-12T18:27:25.2887773Z  * [new ref]         04d303a9db12274f209c9c894f124d56838f64cf -> origin/fyi-standard-settings
+2026-12-12T18:27:25.2896693Z [command]/usr/bin/git branch --list --remote origin/fyi-standard-settings
+2026-12-12T18:27:25.2930640Z   origin/fyi-standard-settings
+2026-12-12T18:27:25.2936869Z [command]/usr/bin/git rev-parse refs/remotes/origin/fyi-standard-settings
+2026-12-12T18:27:25.2954977Z 04d303a9db12274f209c9c894f124d56838f64cf
+2026-12-12T18:27:25.2957019Z ##[endgroup]
+2026-12-12T18:27:25.2957551Z ##[group]Determining the checkout info
+2026-12-12T18:27:25.2958439Z ##[endgroup]
+2026-12-12T18:27:25.2961614Z [command]/usr/bin/git sparse-checkout disable
+2026-12-12T18:27:25.3017193Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-12T18:27:25.3037573Z ##[group]Checking out the ref
+2026-12-12T18:27:25.3040755Z [command]/usr/bin/git checkout --progress --force -B fyi-standard-settings refs/remotes/origin/fyi-standard-settings
+2026-12-12T18:27:25.3143090Z Switched to a new branch 'fyi-standard-settings'
+2026-12-12T18:27:25.3150349Z branch 'fyi-standard-settings' set up to track 'origin/fyi-standard-settings'.
+2026-12-12T18:27:25.3153778Z ##[endgroup]
+2026-12-12T18:27:25.3154193Z ##[group]Setting up auth for fetching submodules
+2026-12-12T18:27:25.3157240Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-4fa23d1d-33fe-4738-a5ff-76a3cbb189d7.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-12T18:27:25.3181854Z [command]/usr/bin/git config --global include.path /home/runner/work/_temp/git-credentials-4fa23d1d-33fe-4738-a5ff-76a3cbb189d7.config
+2026-12-12T18:27:25.3204137Z [command]/usr/bin/git config --global --unset-all url.https://github.com/.insteadOf
+2026-12-12T18:27:25.3227380Z [command]/usr/bin/git config --global --add url.https://github.com/.insteadOf git@github.com:
+2026-12-12T18:27:25.3250196Z [command]/usr/bin/git config --global --add url.https://github.com/.insteadOf org-223137305@github.com:
+2026-12-12T18:27:25.3270084Z ##[endgroup]
+2026-12-12T18:27:25.3270685Z ##[group]Fetching submodules
+2026-12-12T18:27:25.3273543Z [command]/usr/bin/git submodule sync --recursive
+2026-12-12T18:27:25.3427330Z [command]/usr/bin/git -c protocol.version=2 submodule update --init --force --depth=1 --recursive
+2026-12-12T18:27:25.3594225Z [command]/usr/bin/git submodule foreach --recursive git config --local gc.auto 0
+2026-12-12T18:27:25.3740693Z ##[endgroup]
+2026-12-12T18:27:25.3741269Z ##[group]Persisting credentials for submodules
+2026-12-12T18:27:25.3746250Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'url\.https\:\/\/github\.com\/\.insteadOf' && git config --local --unset-all 'url.https://github.com/.insteadOf' || :"
+2026-12-12T18:27:25.3892827Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-12T18:27:25.4041172Z [command]/usr/bin/git submodule foreach --recursive git config --local --add 'url.https://github.com/.insteadOf' 'git@github.com:'
+2026-12-12T18:27:25.4193990Z [command]/usr/bin/git submodule foreach --recursive git config --local --add 'url.https://github.com/.insteadOf' 'org-223137305@github.com:'
+2026-12-12T18:27:25.4339545Z ##[endgroup]
+2026-12-12T18:27:25.4375653Z [command]/usr/bin/git log -1 --format=%H
+2026-12-12T18:27:25.4395069Z 04d303a9db12274f209c9c894f124d56838f64cf
