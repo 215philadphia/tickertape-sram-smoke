@@ -1,0 +1,214 @@
+Original log: 0_test.txt
+2026-12-12T00:58:41.7102170Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-12T00:59:04.6602712Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-12T00:59:11.3782138Z [36;1m# make will return success even if the test fails, so check for failure in the results.xml[0m
+2026-12-12T00:59:11.3782535Z [36;1m! grep failure results.xml[0m
+2026-12-12T00:59:16.0621762Z                                                             uart_rx_dsl (4 states) on core 1: frames at -1%, 0 and +1% baud error, each read back with READ_SCR.
+2026-12-12T01:00:39.7326468Z 46612835.01ns INFO     cocotb.tb                          TX ['0x0', '0xff', '0xa5']: 88 bits, 9100 ns on the wire, worst edge error 0 ps, start of idle 300 ns after the last bit
+2026-12-12T01:00:39.8281814Z 46650535.01ns INFO     cocotb.tb                          TX ['0x12', '0x34', '0x56']: 88 bits, 9100 ns on the wire, worst edge error 0 ps, start of idle 300 ns after the last bit
+2026-12-12T01:00:39.9043238Z 46681035.01ns INFO     cocotb.tb                          TX ['0x81']: 72 bits, 7500 ns on the wire, worst edge error 0 ps, start of idle 300 ns after the last bit
+2026-12-12T01:00:39.9914623Z 46715135.01ns INFO     cocotb.tb                          TX ['0xfe', '0x1']: 80 bits, 8300 ns on the wire, worst edge error 0 ps, start of idle 300 ns after the last bit
+2026-12-12T01:00:40.0863346Z 46752835.01ns INFO     cocotb.tb                          TX ['0x55', '0xaa', '0xf']: 88 bits, 9100 ns on the wire, worst edge error 0 ps, start of idle 300 ns after the last bit
+2026-12-12T01:02:36.9529117Z 102403130.88ns INFO     cocotb.tb                          caught  TX, no start-of-idle pulse: not a decodable frame: AssertionError('start of idle must be HI\nassert 0 == 1\n +  where 0 = <function manchester_decode.<locals>.level at 0x7fcef950ac00>((94111098337 + 1))')
+2026-12-12T01:03:30.9719261Z                                                            ** TESTS=21 PASS=21 FAIL=0 SKIP=0                   121348290.88         257.58     471117.87  **
+--- LAST 200 LINES ---
+2026-12-12T00:59:15.2633019Z 687200.00ns INFO     cocotb.regression                  test_pfst.test_passthrough passed
+2026-12-12T00:59:15.2637520Z 687200.00ns INFO     cocotb.regression                  running test_pfst.test_row_controlled_pins (5/21)
+2026-12-12T00:59:15.2638374Z                                                             v1.1 PINMODE 3: a row's dir bits decide which of core 0's pins drive; released while stopped.
+2026-12-12T00:59:15.4452016Z 755250.00ns INFO     cocotb.regression                  test_pfst.test_row_controlled_pins passed
+2026-12-12T00:59:15.4457148Z 755250.00ns INFO     cocotb.regression                  running test_programs.test_compiled_uart_tx (6/21)
+2026-12-12T00:59:15.4457920Z                                                             uart_tx_dsl (2 states) on core 0: bytes pushed over SPI appear as 8N1 frames on uio[0].
+2026-12-12T00:59:16.0618036Z 982660.01ns INFO     cocotb.regression                  test_programs.test_compiled_uart_tx passed
+2026-12-12T00:59:16.0620162Z 982660.01ns INFO     cocotb.regression                  running test_programs.test_compiled_uart_rx (7/21)
+2026-12-12T00:59:16.0621762Z                                                             uart_rx_dsl (4 states) on core 1: frames at -1%, 0 and +1% baud error, each read back with READ_SCR.
+2026-12-12T00:59:17.7923219Z 1622390.01ns INFO     cocotb.regression                  test_programs.test_compiled_uart_rx passed
+2026-12-12T00:59:17.7927672Z 1622390.01ns INFO     cocotb.regression                  running test_programs.test_compiled_spi_tx (8/21)
+2026-12-12T00:59:17.7928443Z                                                              spi_tx_dsl (4 states) on core 0, P=4: mode 0 frames (CS, SCK, MOSI on uio[2:0]).
+2026-12-12T00:59:18.8164788Z 1987680.01ns INFO     cocotb.regression                  test_programs.test_compiled_spi_tx passed
+2026-12-12T00:59:18.8166922Z 1987680.01ns INFO     cocotb.regression                  running test_programs.test_compiled_i2c_write (9/21)
+2026-12-12T00:59:18.8168131Z                                                              i2c_wr_dsl (14 states) on core 0, open drain: write 6 bytes to 0x50, then a NACKed address; DONE each time.
+2026-12-12T00:59:22.4243211Z 3256410.01ns INFO     cocotb.regression                  test_programs.test_compiled_i2c_write passed
+2026-12-12T00:59:22.4249350Z 3256410.01ns INFO     cocotb.regression                  running test_programs.test_compiled_nanotick (10/21)
+2026-12-12T00:59:22.4250262Z                                                              Both cores, no host in the loop: core 0 receives prices over UART (uart_rx_dsl), the comparator
+2026-12-12T00:59:25.6994273Z 4406020.01ns INFO     cocotb.regression                  test_programs.test_compiled_nanotick passed
+2026-12-12T00:59:25.7000052Z 4406020.01ns INFO     cocotb.regression                  running test_programs.test_compiled_half_duplex (11/21)
+2026-12-12T00:59:25.7000645Z                                                              hd_uart_dsl (6 states) on one wire, uio[0] in PINMODE 3: send a request, release the wire,
+2026-12-12T00:59:27.4972048Z 5030310.01ns INFO     cocotb.regression                  test_programs.test_compiled_half_duplex passed
+2026-12-12T00:59:27.4979494Z 5030310.01ns INFO     cocotb.regression                  running test_programs.test_compiled_ps2_rx (12/21)
+2026-12-12T00:59:27.4980253Z                                                              ps2_rx_dsl (39 states, a protocol the chip was not designed for) on core 0: CLK on uio[1],
+2026-12-12T00:59:35.6691843Z 8116920.01ns INFO     cocotb.regression                  test_programs.test_compiled_ps2_rx passed
+2026-12-12T00:59:35.6698716Z 8116920.01ns INFO     cocotb.regression                  running test_programs.test_compiled_spi_target (13/21)
+2026-12-12T00:59:35.6699839Z                                                              spi_tgt_dsl (the other side of spi_tx_dsl) on core 0: mode 0 target, MISO on uio[0] in PINMODE 3 (released when
+2026-12-12T00:59:40.2026708Z 9848410.01ns INFO     cocotb.regression                  test_programs.test_compiled_spi_target passed
+2026-12-12T00:59:40.2033036Z 9848410.01ns INFO     cocotb.regression                  running test_ethernet.test_eth_nlp (14/21)
+2026-12-12T00:59:40.2033864Z                                                              Link test pulses from the tables alone: 100 ns wide, 16.000 ms apart, positive only, host idle.
+2026-12-12T01:00:34.0503786Z 43941772.51ns INFO     cocotb.tb                          NLP: 3 pulses, widths [100000] ps, gaps [16000000000, 16000000000] ps
+2026-12-12T01:00:34.0504613Z 43941772.51ns INFO     cocotb.regression                  test_ethernet.test_eth_nlp passed
+2026-12-12T01:00:34.0508218Z 43941772.51ns INFO     cocotb.regression                  running test_ethernet.test_eth_tx (15/21)
+2026-12-12T01:00:34.0508832Z                                                               Preamble, SFD and 1 to 3 host-pushed bytes as Manchester code at 10 Mb/s, then the start of idle.
+2026-12-12T01:00:39.7326468Z 46612835.01ns INFO     cocotb.tb                          TX ['0x0', '0xff', '0xa5']: 88 bits, 9100 ns on the wire, worst edge error 0 ps, start of idle 300 ns after the last bit
+2026-12-12T01:00:39.8281814Z 46650535.01ns INFO     cocotb.tb                          TX ['0x12', '0x34', '0x56']: 88 bits, 9100 ns on the wire, worst edge error 0 ps, start of idle 300 ns after the last bit
+2026-12-12T01:00:39.9043238Z 46681035.01ns INFO     cocotb.tb                          TX ['0x81']: 72 bits, 7500 ns on the wire, worst edge error 0 ps, start of idle 300 ns after the last bit
+2026-12-12T01:00:39.9914623Z 46715135.01ns INFO     cocotb.tb                          TX ['0xfe', '0x1']: 80 bits, 8300 ns on the wire, worst edge error 0 ps, start of idle 300 ns after the last bit
+2026-12-12T01:00:40.0863346Z 46752835.01ns INFO     cocotb.tb                          TX ['0x55', '0xaa', '0xf']: 88 bits, 9100 ns on the wire, worst edge error 0 ps, start of idle 300 ns after the last bit
+2026-12-12T01:00:40.1064719Z 46761785.01ns INFO     cocotb.regression                  test_ethernet.test_eth_tx passed
+2026-12-12T01:00:40.1065933Z 46761785.01ns INFO     cocotb.regression                  running test_ethernet.test_eth_sfd (16/21)
+2026-12-12T01:00:40.1066550Z                                                               Frame-start pulse 150..175 ns after the SFD's last edge, with up to +-11 ns of jitter; line passed through.
+2026-12-12T01:00:58.0515677Z 52459578.47ns INFO     cocotb.tb                          SFD jitter +-0 ns (uniform), dcd +0 ns: 40/40 ok
+2026-12-12T01:00:58.0516516Z 52459578.47ns INFO     cocotb.tb                          SFD jitter +-4 ns (uniform), dcd +0 ns: 40/40 ok
+2026-12-12T01:00:58.0516985Z 52459578.47ns INFO     cocotb.tb                          SFD jitter +-8 ns (uniform), dcd +0 ns: 40/40 ok
+2026-12-12T01:00:58.0517457Z 52459578.47ns INFO     cocotb.tb                          SFD jitter +-11 ns (uniform), dcd +0 ns: 40/40 ok
+2026-12-12T01:00:58.0517922Z 52459578.47ns INFO     cocotb.tb                          SFD jitter +-0 ns (uniform), dcd +8 ns: 40/40 ok
+2026-12-12T01:00:58.0518366Z 52459578.47ns INFO     cocotb.tb                          SFD jitter +-0 ns (uniform), dcd -8 ns: 40/40 ok
+2026-12-12T01:00:58.0518838Z 52459578.47ns INFO     cocotb.tb                          SFD jitter +-6 ns (gauss), dcd +4 ns: 40/40 ok
+2026-12-12T01:00:58.0519278Z 52459578.47ns INFO     cocotb.tb                          SFD jitter +-6 ns (gauss), dcd -4 ns: 40/40 ok
+2026-12-12T01:01:01.1493623Z 53262089.80ns INFO     cocotb.tb                          SFD beyond the limit, jitter +-16 ns: 40/40 ok ([])
+2026-12-12T01:01:01.1494734Z 53262089.80ns INFO     cocotb.tb                          SFD beyond the limit, jitter +-20 ns: 30/40 ok (['miss'])
+2026-12-12T01:01:01.2111656Z 53280673.34ns INFO     cocotb.regression                  test_ethernet.test_eth_sfd passed
+2026-12-12T01:01:01.2119445Z 53280673.34ns INFO     cocotb.regression                  running test_ethernet.test_eth_planted_bugs (17/21)
+2026-12-12T01:01:01.2120278Z                                                               Each program broken in at least two ways; every break must be reported by the checker of its test.
+2026-12-12T01:02:36.9523983Z 102403130.88ns INFO     cocotb.tb                          caught  NLP, pulse 250 ns wide: pulse at 55227273337 ps is 250 ns wide
+2026-12-12T01:02:36.9524888Z 102403130.88ns INFO     cocotb.tb                          caught  NLP, no wait for CMP to fall (a burst of pulses): line still HI at the end of the recording
+2026-12-12T01:02:36.9525578Z 102403130.88ns INFO     cocotb.tb                          caught  NLP, period 4.6 ms (the long rows shortened): pulses 4.576 ms apart
+2026-12-12T01:02:36.9526226Z 102403130.88ns INFO     cocotb.tb                          caught  TX, gate 8 cycles short (one preamble bit pair missing): SFD is [1, 0, 1, 0, 1, 0, 1, 0]
+2026-12-12T01:02:36.9526896Z 102403130.88ns INFO     cocotb.tb                          caught  TX, data bits inverted: data ['0xed', '0xcb', '0xa9'], expected ['0x12', '0x34', '0x56']
+2026-12-12T01:02:36.9527500Z 102403130.88ns INFO     cocotb.tb                          caught  TX, bytes sent MSB first: data ['0x48', '0x2c', '0x6a'], expected ['0x12', '0x34', '0x56']
+2026-12-12T01:02:36.9528209Z 102403130.88ns INFO     cocotb.tb                          caught  TX, first data bit not shifted out (T3 holds): data ['0x24', '0x34', '0x56'], expected ['0x12', '0x34', '0x56']
+2026-12-12T01:02:36.9529117Z 102403130.88ns INFO     cocotb.tb                          caught  TX, no start-of-idle pulse: not a decodable frame: AssertionError('start of idle must be HI\nassert 0 == 1\n +  where 0 = <function manchester_decode.<locals>.level at 0x7fcef950ac00>((94111098337 + 1))')
+2026-12-12T01:02:36.9530003Z 102403130.88ns INFO     cocotb.tb                          caught  SFD, 3-sample high never treated as a short: 3/40 frames wrong, e.g. miss
+2026-12-12T01:02:36.9530619Z 102403130.88ns INFO     cocotb.tb                          caught  SFD, no preamble lock required: pulse at [99504598337] on a line that carries no frame
+2026-12-12T01:02:36.9531970Z 102403130.88ns INFO     cocotb.tb                          caught  SFD, pulse one cycle late: 40/40 frames wrong, e.g. wrong time (198629 ps)
+2026-12-12T01:02:36.9532558Z 102403130.88ns INFO     cocotb.regression                  test_ethernet.test_eth_planted_bugs passed
+2026-12-12T01:02:36.9539457Z 102403130.88ns INFO     cocotb.regression                  running test_mii.test_mii_arp (18/21)
+2026-12-12T01:02:36.9540017Z                                                                A gratuitous ARP request sent over MII: every field, the FCS and the signal timing as a PHY sees them.
+2026-12-12T01:02:46.3888183Z 105733520.88ns INFO     cocotb.tb                          MII ARP: 20 frames of 64 bytes correct; worst setup 170 ns, worst hold 196 ns against a 400 ns nibble
+2026-12-12T01:02:46.3889058Z 105733520.88ns INFO     cocotb.regression                  test_mii.test_mii_arp passed
+2026-12-12T01:02:46.3897593Z 105733520.88ns INFO     cocotb.regression                  running test_mii.test_mii_udp (19/21)
+2026-12-12T01:02:46.3898443Z                                                                A different frame by loading a different table: a UDP datagram with a valid IPv4 header checksum.
+2026-12-12T01:02:54.1109110Z 108488310.88ns INFO     cocotb.tb                          MII UDP: payload b'TickerTape-Out\n' in a 64-byte frame, IPv4 checksum valid
+2026-12-12T01:02:54.1109765Z 108488310.88ns INFO     cocotb.regression                  test_mii.test_mii_udp passed
+2026-12-12T01:02:54.1114738Z 108488310.88ns INFO     cocotb.regression                  running test_mii.test_mii_clock_tolerance (20/21)
+2026-12-12T01:02:54.1115337Z                                                                The PHY clock is only lined up once per frame; show how far off-frequency it may be.
+2026-12-12T01:02:59.4603861Z 110440140.88ns INFO     cocotb.tb                          MII clock offset  -200 ppm: 4/4 frames correct, smallest margin 171 ns
+2026-12-12T01:03:00.4657220Z 110784780.88ns INFO     cocotb.tb                          MII clock offset  +200 ppm: 4/4 frames correct, smallest margin 186 ns
+2026-12-12T01:03:01.4987504Z 111129420.88ns INFO     cocotb.tb                          MII clock offset -1000 ppm: 4/4 frames correct, smallest margin 124 ns
+2026-12-12T01:03:02.5212563Z 111474060.88ns INFO     cocotb.tb                          MII clock offset +1000 ppm: 4/4 frames correct, smallest margin 147 ns
+2026-12-12T01:03:03.5288897Z 111818700.88ns INFO     cocotb.tb                          MII clock offset -3000 ppm: 0/4 frames correct, smallest margin 12 ns
+2026-12-12T01:03:04.5357005Z 112163340.88ns INFO     cocotb.tb                          MII clock offset +3000 ppm: 0/4 frames correct, smallest margin 29 ns
+2026-12-12T01:03:04.5359425Z 112163340.88ns INFO     cocotb.regression                  test_mii.test_mii_clock_tolerance passed
+2026-12-12T01:03:04.5365211Z 112163340.88ns INFO     cocotb.regression                  running test_mii.test_mii_planted_bugs (21/21)
+2026-12-12T01:03:04.5366013Z                                                                Four ways to break the transmitter; the PHY-side checker must object to each.
+2026-12-12T01:03:30.9680698Z 121348290.88ns INFO     cocotb.tb                          caught  one data nibble has a wrong bit: frame check sequence 41e91b5b is wrong for this frame
+2026-12-12T01:03:30.9682125Z 121348290.88ns INFO     cocotb.tb                          caught  TX_EN rises two cycles after the first nibble: TX_EN rises with TXD going 0x5 -> 0x5, not with the first preamble nibble
+2026-12-12T01:03:30.9683669Z 121348290.88ns INFO     cocotb.tb                          caught  the frame does not wait for TX_CLK: a signal changes 94931 ps before a TX_CLK rising edge
+2026-12-12T01:03:30.9684817Z 121348290.88ns INFO     cocotb.tb                          caught  wrong second page byte (TX_EN never falls): TX_EN still high at the end of the recording
+2026-12-12T01:03:30.9685794Z 121348290.88ns INFO     cocotb.regression                  test_mii.test_mii_planted_bugs passed
+2026-12-12T01:03:30.9692626Z 121348290.88ns INFO     cocotb.regression                  *************************************************************************************************
+2026-12-12T01:03:30.9693480Z                                                            ** TEST                                     STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+2026-12-12T01:03:30.9694149Z                                                            *************************************************************************************************
+2026-12-12T01:03:30.9694834Z                                                            ** test_pfst.test_registers                  PASS       94330.00           0.26     368368.44  **
+2026-12-12T01:03:30.9695740Z                                                            ** test_pfst.test_table                      PASS      288770.00           0.77     376555.94  **
+2026-12-12T01:03:30.9696931Z                                                            ** test_pfst.test_uart_tx                    PASS      294170.00           0.82     360687.62  **
+2026-12-12T01:03:30.9698159Z                                                            ** test_pfst.test_passthrough                PASS        9930.00           0.03     368840.23  **
+2026-12-12T01:03:30.9699475Z                                                            ** test_pfst.test_row_controlled_pins        PASS       68050.00           0.18     375634.36  **
+2026-12-12T01:03:30.9700788Z                                                            ** test_programs.test_compiled_uart_tx       PASS      227410.00           0.62     369264.16  **
+2026-12-12T01:03:30.9702651Z                                                            ** test_programs.test_compiled_uart_rx       PASS      639730.00           1.73     369797.90  **
+2026-12-12T01:03:30.9703942Z                                                            ** test_programs.test_compiled_spi_tx        PASS      365290.00           1.02     356984.96  **
+2026-12-12T01:03:30.9705281Z                                                            ** test_programs.test_compiled_i2c_write     PASS     1268730.00           3.61     351717.71  **
+2026-12-12T01:03:30.9706872Z                                                            ** test_programs.test_compiled_nanotick      PASS     1149610.00           3.27     351115.51  **
+2026-12-12T01:03:30.9708280Z                                                            ** test_programs.test_compiled_half_duplex   PASS      624290.00           1.80     347423.40  **
+2026-12-12T01:03:30.9709698Z                                                            ** test_programs.test_compiled_ps2_rx        PASS     3086610.00           8.17     377765.04  **
+2026-12-12T01:03:30.9711249Z                                                            ** test_programs.test_compiled_spi_target    PASS     1731490.00           4.53     382013.79  **
+2026-12-12T01:03:30.9712586Z                                                            ** test_ethernet.test_eth_nlp                PASS    34093362.50          53.85     633152.15  **
+2026-12-12T01:03:30.9713815Z                                                            ** test_ethernet.test_eth_tx                 PASS     2820012.50           6.06     465715.15  **
+2026-12-12T01:03:30.9714481Z                                                            ** test_ethernet.test_eth_sfd                PASS     6518888.32          21.10     308892.24  **
+2026-12-12T01:03:30.9715198Z                                                            ** test_ethernet.test_eth_planted_bugs       PASS    49122457.54          95.74     513078.30  **
+2026-12-12T01:03:30.9715874Z                                                            ** test_mii.test_mii_arp                     PASS     3330390.00           9.43     352993.34  **
+2026-12-12T01:03:30.9716491Z                                                            ** test_mii.test_mii_udp                     PASS     2754790.00           7.72     356791.28  **
+2026-12-12T01:03:30.9717397Z                                                            ** test_mii.test_mii_clock_tolerance         PASS     3675030.00          10.42     352536.66  **
+2026-12-12T01:03:30.9718063Z                                                            ** test_mii.test_mii_planted_bugs            PASS     9184950.00          26.43     347501.32  **
+2026-12-12T01:03:30.9718681Z                                                            *************************************************************************************************
+2026-12-12T01:03:30.9719261Z                                                            ** TESTS=21 PASS=21 FAIL=0 SKIP=0                   121348290.88         257.58     471117.87  **
+2026-12-12T01:03:30.9719865Z                                                            *************************************************************************************************
+2026-12-12T01:03:31.0040624Z FST info: dumpfile tb.fst opened for output.
+2026-12-12T01:03:31.1931493Z make[1]: Leaving directory '/home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke/test'
+2026-12-12T01:03:31.1989610Z ##[group]Run test-summary/action@v2.4
+2026-12-12T01:03:31.1989901Z with:
+2026-12-12T01:03:31.1990111Z   paths: test/results.xml
+2026-12-12T01:03:31.1990347Z env:
+2026-12-12T01:03:31.1990579Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-12T01:03:31.1991289Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-12T01:03:31.1991790Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-12T01:03:31.1992124Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-12T01:03:31.1992461Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-12T01:03:31.1992826Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-12T01:03:31.1993111Z ##[endgroup]
+2026-12-12T01:03:31.2529695Z ##[group]Run actions/upload-artifact@v7
+2026-12-12T01:03:31.2529973Z with:
+2026-12-12T01:03:31.2530190Z   name: test-results
+2026-12-12T01:03:31.2530456Z   path: test/tb.fst
+test/results.xml
+test/output/*
+
+2026-12-12T01:03:31.2530733Z   if-no-files-found: warn
+2026-12-12T01:03:31.2531195Z   compression-level: 6
+2026-12-12T01:03:31.2531424Z   overwrite: false
+2026-12-12T01:03:31.2531693Z   include-hidden-files: false
+2026-12-12T01:03:31.2531943Z   archive: true
+2026-12-12T01:03:31.2532132Z env:
+2026-12-12T01:03:31.2532413Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-12T01:03:31.2532801Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-12T01:03:31.2533175Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-12T01:03:31.2533535Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-12T01:03:31.2533876Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-12T01:03:31.2534303Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-12T01:03:31.2534598Z ##[endgroup]
+2026-12-12T01:03:31.3674735Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-12T01:03:31.3677047Z The least common ancestor is /home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke/test. This will be the root directory of the artifact
+2026-12-12T01:03:31.3677840Z With the provided path, there will be 2 files uploaded
+2026-12-12T01:03:31.3679928Z Artifact name is valid!
+2026-12-12T01:03:31.3680297Z Root directory input is valid!
+2026-12-12T01:03:31.7851228Z Uploading artifact: test-results.zip
+2026-12-12T01:03:31.7889332Z Beginning upload of artifact content to blob storage
+2026-12-12T01:03:32.9622440Z Uploaded bytes 1163144
+2026-12-12T01:03:33.0524617Z Finished uploading artifact content to blob storage!
+2026-12-12T01:03:33.0525586Z SHA256 digest of uploaded artifact is 0bcb786420830b3c46cd1802365e3ba2b1e4dc56ea7d30df0824a92c16e47f1f
+2026-12-12T01:03:33.0526221Z Finalizing artifact upload
+2026-12-12T01:03:33.6418576Z Artifact test-results successfully finalized. Artifact ID 16588057442
+2026-12-12T01:03:33.6419176Z Artifact test-results has been successfully uploaded! Final size is 1163144 bytes. Artifact ID is 16588057442
+2026-12-12T01:03:33.6421741Z Artifact download URL: https://github.com/215philadphia/tickertape-sram-smoke/actions/runs/48909607187/artifacts/16588057442
+2026-12-12T01:03:33.6562638Z Post job cleanup.
+2026-12-12T01:03:33.7601291Z Post job cleanup.
+2026-12-12T01:03:33.8255347Z [command]/usr/bin/git version
+2026-12-12T01:03:33.8283287Z git version 2.56.1
+2026-12-12T01:03:33.8309187Z Temporarily overriding HOME='/home/runner/work/_temp/08ac30f1-a316-45f6-80f0-660ee5dae44d' before making global git config changes
+2026-12-12T01:03:33.8310252Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-12T01:03:33.8312879Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke
+2026-12-12T01:03:33.8336452Z Removing SSH command configuration
+2026-12-12T01:03:33.8341302Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-12T01:03:33.8366364Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-12T01:03:33.8533918Z Removing HTTP extra header
+2026-12-12T01:03:33.8536643Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-12T01:03:33.8561275Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-12T01:03:33.8779083Z Removing includeIf entries pointing to credentials config files
+2026-12-12T01:03:33.8779559Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-12T01:03:33.8799775Z includeif.gitdir:/home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke/.git.path
+2026-12-12T01:03:33.8800370Z includeif.gitdir:/home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke/.git/worktrees/*.path
+2026-12-12T01:03:33.8801005Z includeif.gitdir:/github/workspace/.git.path
+2026-12-12T01:03:33.8801381Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-12T01:03:33.8808021Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke/.git.path
+2026-12-12T01:03:33.8825503Z /home/runner/work/_temp/git-credentials-8603015c-d88d-4500-a8a4-49450cd5cbb0.config
+2026-12-12T01:03:33.8833412Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke/.git.path /home/runner/work/_temp/git-credentials-8603015c-d88d-4500-a8a4-49450cd5cbb0.config
+2026-12-12T01:03:33.8858486Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke/.git/worktrees/*.path
+2026-12-12T01:03:33.8877586Z /home/runner/work/_temp/git-credentials-8603015c-d88d-4500-a8a4-49450cd5cbb0.config
+2026-12-12T01:03:33.8884346Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-8603015c-d88d-4500-a8a4-49450cd5cbb0.config
+2026-12-12T01:03:33.8914220Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-12T01:03:33.8928691Z /github/runner_temp/git-credentials-8603015c-d88d-4500-a8a4-49450cd5cbb0.config
+2026-12-12T01:03:33.8934690Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-8603015c-d88d-4500-a8a4-49450cd5cbb0.config
+2026-12-12T01:03:33.8957060Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-12T01:03:33.8973069Z /github/runner_temp/git-credentials-8603015c-d88d-4500-a8a4-49450cd5cbb0.config
+2026-12-12T01:03:33.8979648Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-8603015c-d88d-4500-a8a4-49450cd5cbb0.config
+2026-12-12T01:03:33.9005111Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-12T01:03:33.9153861Z Removing credentials config '/home/runner/work/_temp/git-credentials-8603015c-d88d-4500-a8a4-49450cd5cbb0.config'
+2026-12-12T01:03:33.9264801Z Cleaning up orphan processes
+2026-12-12T01:03:33.9508457Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: test-summary/action@v2.4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
