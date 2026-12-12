@@ -22,7 +22,7 @@ let bw = bp - 1                        (* wait field for one full bit period *)
 (* ---------------------------------------------------------------- UART TX *)
 (* Counter version: IDLE waits for TX_FULL, LOAD, 8x SHIFT gated on
    CNT_ZERO, one STOP row, back to IDLE. *)
-let uart_tx_dsl () =
+let uart_tx_with ?(name = "uart_tx_dsl") bw =
   let states = [
     st "IDLE" [TxFull] (fun c -> if c.(0) then load ~wait:bw "DATA" else hold ~out:1 "IDLE");
     (* cnt_zero means the 8th shift already happened on the PREVIOUS fetch:
@@ -36,7 +36,9 @@ let uart_tx_dsl () =
     st "DATA" [CntZero] (fun c -> if c.(0) then hold ~out:1 ~wait:bw "IDLE"
                            else shift ~out:1 ~osel:1 ~wait:bw "DATA");
   ] in
-  { pname = "uart_tx_dsl"; start = "IDLE"; states; msb_first = false; terminals = [] }
+  { pname = name; start = "IDLE"; states; msb_first = false; terminals = [] }
+
+let uart_tx_dsl () = uart_tx_with bw
 
 (* ---------------------------------------------------------------- UART RX *)
 (* SAVE at the stop bit (framing checked), counter version. CHK only
@@ -48,8 +50,7 @@ let uart_tx_dsl () =
    every data bit one position out of alignment — a genuine FSM bug, caught
    here before it ever reached the compiler, by tracing through what each
    row's own fetch actually samples.) *)
-let uart_rx_dsl () =
-  let half = bp / 2 - 1 in
+let uart_rx_with ?(name = "uart_rx_dsl") bw half =
   let states = [
     st "IDLE" [In0] (fun c -> if c.(0) then hold "IDLE" else load ~wait:half "CHK");
     st "CHK" [In0] (fun c -> if c.(0) then hold "IDLE" else hold ~wait:bw "DATA");
@@ -69,7 +70,17 @@ let uart_rx_dsl () =
         else shift ~wait:bw "DATA");
     st "FERR" [In0] (fun c -> if c.(0) then hold "IDLE" else hold "FERR");
   ] in
-  { pname = "uart_rx_dsl"; start = "IDLE"; states; msb_first = false; terminals = [] }
+  { pname = name; start = "IDLE"; states; msb_first = false; terminals = [] }
+
+let uart_rx_dsl () = uart_rx_with bw (bp / 2 - 1)
+
+(* Standard baud rates: one bit = P x 217 cycles. At 50 MHz that is 230400 baud at
+   P = 1, 115200 at P = 2, 57600 at 4, 38400 at 6, 19200 at 12, 9600 at 24 and
+   4800 at 48, each 0.006% fast. The same table serves every rate; only the P
+   register changes. The receiver waits 108 x P cycles (about half a bit) from
+   the start edge to its first check. *)
+let uart_tx_std () = uart_tx_with ~name:"uart_tx_std_dsl" 216
+let uart_rx_std () = uart_rx_with ~name:"uart_rx_std_dsl" 216 107
 
 (* ----------------------------------------------------------------- SPI TX *)
 (* Mode 0, MSB first, CS/MOSI/SCK on out[2:0]; hw=0 => half-period = P
@@ -81,15 +92,40 @@ let cs = 0b100 and sck = 0b010
    CS trace toggled in lockstep with SCK instead of framing all 8 bits,
    caught because the SPI decoder then saw 0 complete bytes. cs must stay
    out of L and H entirely: only IDLE (before) and END (after) release it. *)
-let spi_tx_dsl () =
+
+(* ----------------------------------------------------- SPI TX, modes 0 to 3 *)
+(* The same controller for every SPI mode (CPOL = clock idle level, CPHA = which
+   edge samples). Only the clock levels in the rows change:
+   - CPHA 0 (modes 0, 2): MOSI changes with SCK at its idle level (row L),
+     the target samples on the leading edge (row H).
+   - CPHA 1 (modes 1, 3): MOSI changes on the leading edge (row L), the target
+     samples on the trailing edge (row H). Here the first leading edge must not
+     coincide with CS falling, so a SETUP row holds CS low with SCK idle for one
+     half period first.
+   With CPHA 0 the last edge of a byte is the trailing edge back to idle; a TAIL
+   row keeps CS low for one more half period so CS never rises in the same cycle
+   as that edge. (The first spi_tx_dsl had no TAIL: CS rose together with SCK's
+   last falling edge in mode 0, found by the mode-aware SPI monitor in
+   test_programs.py, which counts 16 edges per byte with CS low.) spi_tx_dsl is
+   now mode 0 of this generator. *)
+let spi_tx_mode m =
+  let cpol = m lsr 1 and cpha = m land 1 in
+  let idle = if cpol = 1 then sck else 0 and active = if cpol = 1 then 0 else sck in
+  let l_clk, h_clk = if cpha = 0 then idle, active else active, idle in
+  let first = if cpha = 0 then "L" else "SETUP" in
   let states = [
-    st "IDLE" [TxFull] (fun c -> if c.(0) then load ~out:cs "L" else hold ~out:cs "IDLE");
-    st "L" [] (fun _ -> shift ~osel:1 "H");
-    st "H" [CntZero] (fun c -> if c.(0) then hold ~out:sck ~osel:1 "END"
-                       else hold ~out:sck ~osel:1 "L");
-    st "END" [] (fun _ -> hold ~out:cs ~wait:0 "IDLE");
+    st "IDLE" [TxFull] (fun c -> if c.(0) then load ~out:(cs lor idle) first else hold ~out:(cs lor idle) "IDLE");
+  ] @ (if cpha = 1 then [ st "SETUP" [] (fun _ -> hold ~out:idle "L") ] else []) @ [
+    st "L" [] (fun _ -> shift ~out:l_clk ~osel:1 "H");
+    st "H" [CntZero] (fun c -> if c.(0) then hold ~out:h_clk ~osel:1 (if cpha = 0 then "TAIL" else "END")
+                       else hold ~out:h_clk ~osel:1 "L");
+  ] @ (if cpha = 0 then [ st "TAIL" [] (fun _ -> hold ~out:idle ~osel:1 "END") ] else []) @ [
+    st "END" [] (fun _ -> hold ~out:(cs lor idle) ~wait:0 "IDLE");
   ] in
-  { pname = "spi_tx_dsl"; start = "IDLE"; states; msb_first = true; terminals = [] }
+  { pname = Printf.sprintf "spi_tx_m%d_dsl" m; start = "IDLE"; states; msb_first = true; terminals = [] }
+
+(* Mode 0, MSB first: the controller the other tests use. *)
+let spi_tx_dsl () = { (spi_tx_mode 0) with pname = "spi_tx_dsl" }
 
 (* ----------------------------------------------------------------- I2C ---- *)
 (* Write-only I2C master, fast mode (400 kHz) at 50 MHz, P=1, written
@@ -109,7 +145,7 @@ let rel = 0b11 and sda0 = 0b10 and scl0 = 0b01 and both0 = 0b00
 let hold_t = 20 and setup_t = 50 and high_t = 55 and sta_t = 35 and buf_t = 70
 let d c = c - 1                        (* wait field for c cycles at P=1 *)
 
-let i2c_wr_dsl () =
+let i2c_wr_with ?(name = "i2c_wr_dsl") sta_t =
   let states = [
     st "IDLE" [TxFull] (fun c -> if c.(0) then load ~out:rel "STA_A" else hold ~out:rel "IDLE");
     st "STA_A" [] (fun _ -> hold ~out:sda0 ~wait:(d sta_t) "STA_B");
@@ -146,7 +182,15 @@ let i2c_wr_dsl () =
     st "P_C" [] (fun _ -> hold ~out:rel ~wait:(d buf_t) "DONE");
     st "DONE" [] (fun _ -> hold ~out:rel "DONE");
   ] in
-  { pname = "i2c_wr_dsl"; start = "IDLE"; states; msb_first = true; terminals = ["DONE"] }
+  { pname = name; start = "IDLE"; states; msb_first = true; terminals = ["DONE"] }
+
+let i2c_wr_dsl () = i2c_wr_with sta_t
+
+(* Standard mode (100 kHz): the same master at P = 4 (every row 4x longer), with
+   the START hold and STOP setup row (sta_t) lengthened from 35 to 55 cycles:
+   standard mode needs 4.0 us there, and 35 x 4 x 20 ns is only 2.8 us. At P = 4
+   a bit is (20 + 50 + 55) x 80 ns = 10 us, so SCL runs at 100 kHz. *)
+let i2c_wr_std () = i2c_wr_with ~name:"i2c_wr_std_dsl" 55
 
 (* ------------------------------------------------------- Nano-Tick trader *)
 (* Fixed 3-byte message ("BUY"), independent of nanotick.py's construction.

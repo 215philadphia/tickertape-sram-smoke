@@ -15,7 +15,7 @@ from the pins. They run on open-source tools: Icarus Verilog 12 and cocotb 2.0.1
 
 ```bash
 pip install -r requirements.txt     # cocotb 2.0.1 (and pytest)
-make -B                              # 23 tests, about 6 minutes
+make -B                              # 27 tests, about 7 minutes
 ```
 
 `test_programs.py` loads its tables from `compiled_tables.json`, a snapshot of what the compiler produces.

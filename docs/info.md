@@ -33,10 +33,10 @@ The chip is powered down when its design is deselected and loses its tables and 
 them each time the design is selected, and after any reset (rst_n). Tables come from the OCaml toolchain in model/ (run
 model/run_tests.sh to produce compiled_tables.json; see docs/toolchain.md).
 
-The cocotb tests in test/ (21 in all) drive the chip only through these pins, as the demo board's microcontroller
+The cocotb tests in test/ (27 in all) drive the chip only through these pins, as the demo board's microcontroller
 would. test_pfst.py checks the chip's features. test_programs.py loads each program compiled by the toolchain onto the
-chip and decodes the pins: UART transmit and receive, SPI transmit, I2C write, half-duplex UART on one wire, a PS/2
-receiver, an SPI target, and a two-core price watcher in which core 0 receives prices and core 1 sends an SPI order when a price falls
+chip and decodes the pins: UART transmit and receive (at standard baud rates set by P), SPI transmit in all four modes, I2C write in standard and fast mode, half-duplex UART on one wire, a PS/2
+receiver, an SPI target, a JTAG host reading an IDCODE, an SWD host reading debug-port registers, two protocols running at once on the two cores, and a two-core price watcher in which core 0 receives prices and core 1 sends an SPI order when a price falls
 below a threshold. test_ethernet.py runs parts of 10BASE-T Ethernet with a 40 MHz clock: link test pulses, a Manchester
 transmitter and a frame-start detector. test_mii.py sends complete Ethernet frames as MII nibbles to a model of a PHY
 chip. Driving the line itself the chip cannot send a full frame; through a PHY chip it can (docs/ethernet.md).
