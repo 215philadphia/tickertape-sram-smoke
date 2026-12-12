@@ -47,7 +47,7 @@ let test_spi_tx () =
   check "DSL SPI TX: compiles, decodes correctly" (fun () ->
       let bytes = [0x00; 0xFF; 0x55; 0xAA; 0x81; 0x42] in
       let c = Compiler.compile (Dsl_programs.spi_tx_dsl ()) in
-      if c.num_states <> 4 then failwith (Printf.sprintf "expected 4 states, got %d" c.num_states);
+      if c.num_states <> 5 then failwith (Printf.sprintf "expected 5 states (TAIL holds CS after the last edge), got %d" c.num_states);
       let q = ref bytes in
       let p = 4 in
       let wave = run_core c ~p ~msb:true ~n:(List.length bytes * 30 * p)

@@ -54,9 +54,11 @@ All are in [`model/dsl_programs.ml`](../model/dsl_programs.ml), compiled and che
 | Program | States | What it does |
 |---|---|---|
 | `uart_tx_dsl` | 2 | UART transmitter, 8N1, LSB first |
+| `uart_tx_std_dsl`, `uart_rx_std_dsl` | 2, 4 | The same UART at standard rates: a bit is P x 217 cycles, so at 50 MHz `P` = 1, 2, 4, 6, 12, 24, 48 gives 230400, 115200, 57600, 38400, 19200, 9600, 4800 baud (each 0.006% fast). One table for every rate; the rate is a register |
 | `uart_rx_dsl` | 4 | UART receiver with start-bit check and framing-error state; tested at 0 and ±1% baud error |
-| `spi_tx_dsl` | 4 | SPI controller transmit, mode 0, MSB first (CS, SCK, MOSI on `out[2:0]`) |
-| `i2c_wr_dsl` | 14 | I2C controller write, fast mode (400 kHz at 50 MHz), open drain, ends in a `DONE` terminal |
+| `spi_tx_dsl`, `spi_tx_m1_dsl` to `spi_tx_m3_dsl` | 5 each | SPI controller transmit in modes 0 to 3, MSB first (CS, SCK, MOSI on `out[2:0]`), from one generator, `spi_tx_mode`: the modes differ only in the SCK level each row drives. CPHA 1 adds a setup row so the first edge never coincides with CS falling; CPHA 0 adds a tail row so CS never rises with the last edge |
+| `i2c_wr_dsl`, `i2c_wr_std_dsl` | 14 | I2C controller write, open drain, ends in a `DONE` terminal: fast mode (400 kHz) at `P` = 1, standard mode (100 kHz) at `P` = 4 with a longer START hold and STOP setup row |
+| `i2c_tgt_dsl` | 25 | I2C **target** (the other side of `i2c_wr_dsl`), write-only, address fixed at compile time (default 0x2A): SDA open drain (pulled low only to ACK), SCL an input; START, repeated START and STOP recognised by states that remember SDA's last level; the address compared bit by bit as it arrives; each data byte ACKed and saved |
 | `nt_trader_dsl` | 9 | "Nano-Tick" trader on core 1: when core 0's received price drops below `THRESH` (`CMP`), send a fixed 3-byte SPI order, then wait for `CMP` to clear before re-arming |
 | `hd_uart_dsl` | 6 | Half-duplex single-wire UART: send a request, release the wire (`dir`), receive and save the reply |
 | `spi_tgt_dsl` | 19 | SPI **target** (the other side of `spi_tx_dsl`): mode 0, MSB first, full duplex, MISO released while CS is high (`dir`), several bytes per CS frame |
@@ -64,6 +66,8 @@ All are in [`model/dsl_programs.ml`](../model/dsl_programs.ml), compiled and che
 | `nlp_timer_dsl` + `nlp_pulse_dsl` | 4 + 2 | 10BASE-T link test pulses at a 40 MHz clock: core 0 times 16 ms, core 1 makes the 100 ns pulse ([ethernet.md](ethernet.md)) |
 | `eth_gate_dsl` + `eth_tx_dsl` | 4 + 24 | 10BASE-T Manchester transmitter at 10 Mb/s: preamble, SFD, up to 3 bytes, start of idle. The bit positions are unrolled because `OBIT` and `CNT_ZERO` share slot B; core 0 times the preamble |
 | `eth_sfd_dsl` | 27 | 10BASE-T frame-start detector: measures runs of samples, 4 per bit, and pulses when the SFD ends |
+| `jtag_idcode_dsl` | 39 | JTAG host (IEEE 1149.1): resets the TAP from any state with TMS high, walks to Shift-DR, reads the 32-bit IDCODE LSB first (four SAVEs), returns to Run-Test/Idle. Bytes 0 to 2 loop on the bit counter; the last byte is unrolled so TMS is already high at bit 31's rising edge |
+| `swd_read_dsl` | 50 | SWD host (ARM ADIv5): line reset, two idle clocks, the read request the host pushed (e.g. `0xA5`, read DPIDR) on SWDIO via `OBIT`, turnaround by the `dir` bits, ACK checked bit by bit (anything but OK raises `FLAG` and keeps clocking, released, until the target lets go), 32 data bits and the parity bit saved for the host, turnaround, 8 idle clocks |
 | `ps2_rx_dsl` | 39 | PS/2 device-to-host receiver (keyboard/mouse), a protocol the chip was not designed around: follows the device's clock edge by edge, checks start, odd parity and stop bits, raises `FLAG` on an error |
 
 ### Taking part in a protocol from the other side: `spi_tgt_dsl`

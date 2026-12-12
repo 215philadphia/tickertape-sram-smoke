@@ -19,12 +19,15 @@ at gate level after place and route):
 
 | Program | States | What it shows |
 |---|---|---|
-| UART TX / RX | 2 / 4 | RX holds sync at ±1% baud error |
-| SPI controller | 4 | Mode 0, MSB first |
-| I2C write | 14 | Open drain, clock-stretch aware, ACK and NACK, against a reactive target |
+| UART TX / RX | 2 / 4 | Standard rates from one table, set by the `P` register (230400 down to 4800 baud at 50 MHz; tested at 230400, 115200 and 9600); RX checked at ±1.5% rate error |
+| SPI controller | 5 | **All four modes** from one generator (CPOL, CPHA), each checked by a decoder that knows only its mode |
+| I2C write | 14 | Open drain, clock-stretch aware, ACK and NACK, against a reactive target; **standard (100 kHz) and fast (400 kHz) mode**, bus timing checked against the I2C specification's minimums |
+| I2C target | 25 | **The other side of I2C:** address matched bit by bit, START, repeated START and STOP followed edge by edge, each byte ACKed and saved; other addresses and read requests get no ACK. Also run against the chip's own I2C controller on the other core, over one shared bus |
 | Half-duplex UART | 6 | One wire: the program itself turns the line around each row (`dir` bits), zero contention cycles |
 | SPI target | 19 | **The other side of SPI:** mode 0, MSB first, full duplex; MISO is released when CS is high (`dir` bits), tested down to a 12-cycle SCK period |
 | PS/2 receiver | 39 | **A protocol the chip was not designed around**, with parity checked by carrying it in the state number |
+| JTAG IDCODE reader | 39 | **A debug port:** from any TAP state, resets the target's TAP, walks to Shift-DR and reads its 32-bit IDCODE, checked against a TAP model written from IEEE 1149.1 |
+| SWD read | 50 | **One bidirectional wire, turned around by the program:** line reset, any read request the host pushes, ACK checked in the program (WAIT, FAULT or no target raise FLAG), 32 data bits and parity; zero cycles with both ends driving, against an SW-DP model written from ARM ADIv5 |
 | Nano-Tick trader | 4 + 9 | **Two cores, no host:** core 0 receives prices over UART, a comparator fires, core 1 sends an SPI order |
 | Ethernet MAC transmitter (MII) | 20 to 46 + 1 | **A whole valid Ethernet frame** ([study](docs/ethernet.md)): an ARP request or UDP datagram compiled into the table and sent as MII nibbles to a standard PHY chip at 10 Mb/s, 50 MHz clock. Checked against a PHY model in RTL and gate-level simulation; no PHY hardware connected; transmit only |
 | 10BASE-T link pulses | 4 + 2 | **The 10BASE-T line itself, in part**, at a 40 MHz clock: 100 ns pulses exactly 16 ms apart, core 0 timing core 1 through the comparator |
@@ -116,11 +119,11 @@ RTL testbench (needs Icarus Verilog 12 and cocotb 2.0.1):
 cd test && make -B
 ```
 
-21/21 pass (about 6 minutes; the 13 that are not Ethernet take under a minute). `test_pfst.py` covers the chip's features: registers, table write/read through the SRAM macro,
+29/29 pass (about 7 minutes). `test_pfst.py` covers the chip's features: registers, table write/read through the SRAM macro,
 a UART transmitter, UOMAP pass-through and PINMODE 3 row-controlled pins. `test_programs.py` runs every
 program the OCaml compiler produces on the chip and decodes the pins: UART TX, UART RX at ±1% baud error,
 SPI TX, I2C write against a reactive target, the two-core Nano-Tick trader, half-duplex UART on one wire,
-a PS/2 receiver with parity checking, and an SPI target answering a master. `test_ethernet.py` runs the 10BASE-T
+a PS/2 receiver with parity checking, an SPI target answering a master, a JTAG host reading a target's IDCODE, an SWD host reading debug-port registers on one turned-around wire, SPI in all four modes, UART at standard baud rates, I2C in standard and fast mode with the bus timing checked against the I2C specification, an I2C target (also driven by the chip's own I2C controller on the other core), and two unrelated protocols running at once on the two cores. `test_ethernet.py` runs the 10BASE-T
 programs with a 40 MHz clock: link test pulses, a Manchester frame, the frame-start detector under jitter, and
 eleven planted bugs that its checkers must catch. `test_mii.py` sends complete Ethernet frames as MII nibbles to a
 model of a PHY chip and checks every field, the frame check sequence and the signal timing
@@ -136,7 +139,7 @@ cd model && ./run_tests.sh
 ```
 
 All checks pass: cross-checks against Python reference vectors, I2C and Nano-Tick system tests, compiler
-static checks and must-reject controls; it also exports the sixteen compiled programs to `compiled_tables.json`.
+static checks and must-reject controls; it also exports the twenty-five compiled programs to `compiled_tables.json`.
 
 Formal proofs (needs `yosys`, `cvc5` and SymbiYosys; see [`formal/README.md`](formal/README.md)):
 
