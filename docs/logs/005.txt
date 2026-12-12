@@ -1,0 +1,41 @@
+Original log: docs/5_Post Build docs.txt
+--- LAST 200 LINES ---
+﻿2026-12-12T19:46:50.8048467Z Post job cleanup.
+2026-12-12T19:46:50.8052402Z ##[start-action display=Setup python;id=__36a8bfce-a60a-4f0b-aeee-be61a0278971.__actions_setup-python]
+2026-12-12T19:46:50.8092738Z Post job cleanup.
+2026-12-12T19:46:50.9338631Z Cache hit occurred on the primary key setup-python-Linux-x64-24.04-Ubuntu-python-3.11.18-pip-4e74011926d73b6fc4fadbe621d2400324253aa60d6288b3c17f2ef0e544f65f, not saving cache.
+2026-12-12T19:46:50.9415228Z ##[end-action id=__36a8bfce-a60a-4f0b-aeee-be61a0278971.__actions_setup-python;outcome=success;conclusion=success;duration_ms=136]
+2026-12-12T19:46:50.9418505Z ##[start-action display=Checkout tt-support-tools repo;id=__36a8bfce-a60a-4f0b-aeee-be61a0278971.__actions_checkout]
+2026-12-12T19:46:50.9489295Z Post job cleanup.
+2026-12-12T19:46:51.0434326Z [command]/usr/bin/git version
+2026-12-12T19:46:51.0495809Z git version 2.56.1
+2026-12-12T19:46:51.0563376Z Temporarily overriding HOME='/home/runner/work/_temp/492ea5ce-8055-4a9b-b1df-adff86dc7e56' before making global git config changes
+2026-12-12T19:46:51.0564901Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-12T19:46:51.0570260Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke/tt
+2026-12-12T19:46:51.0607808Z Removing SSH command configuration
+2026-12-12T19:46:51.0615122Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-12T19:46:51.0655493Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-12T19:46:51.0954502Z Removing HTTP extra header
+2026-12-12T19:46:51.0960527Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-12T19:46:51.1023726Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-12T19:46:51.1288635Z Removing includeIf entries pointing to credentials config files
+2026-12-12T19:46:51.1299335Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-12T19:46:51.1357690Z includeif.gitdir:/home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke/tt/.git.path
+2026-12-12T19:46:51.1359243Z includeif.gitdir:/home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke/tt/.git/worktrees/*.path
+2026-12-12T19:46:51.1360652Z includeif.gitdir:/github/workspace/tt/.git.path
+2026-12-12T19:46:51.1361520Z includeif.gitdir:/github/workspace/tt/.git/worktrees/*.path
+2026-12-12T19:46:51.1371465Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke/tt/.git.path
+2026-12-12T19:46:51.1411230Z /home/runner/work/_temp/git-credentials-f70cb115-e366-43bb-bc7c-40e5be88497b.config
+2026-12-12T19:46:51.1425008Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke/tt/.git.path /home/runner/work/_temp/git-credentials-f70cb115-e366-43bb-bc7c-40e5be88497b.config
+2026-12-12T19:46:51.1473440Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke/tt/.git/worktrees/*.path
+2026-12-12T19:46:51.1508565Z /home/runner/work/_temp/git-credentials-f70cb115-e366-43bb-bc7c-40e5be88497b.config
+2026-12-12T19:46:51.1521769Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke/tt/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-f70cb115-e366-43bb-bc7c-40e5be88497b.config
+2026-12-12T19:46:51.1568869Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/tt/.git.path
+2026-12-12T19:46:51.1602115Z /github/runner_temp/git-credentials-f70cb115-e366-43bb-bc7c-40e5be88497b.config
+2026-12-12T19:46:51.1611580Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/tt/.git.path /github/runner_temp/git-credentials-f70cb115-e366-43bb-bc7c-40e5be88497b.config
+2026-12-12T19:46:51.1656465Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/tt/.git/worktrees/*.path
+2026-12-12T19:46:51.1690221Z /github/runner_temp/git-credentials-f70cb115-e366-43bb-bc7c-40e5be88497b.config
+2026-12-12T19:46:51.1700266Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/tt/.git/worktrees/*.path /github/runner_temp/git-credentials-f70cb115-e366-43bb-bc7c-40e5be88497b.config
+2026-12-12T19:46:51.1751505Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-12T19:46:51.1995418Z Removing credentials config '/home/runner/work/_temp/git-credentials-f70cb115-e366-43bb-bc7c-40e5be88497b.config'
+2026-12-12T19:46:51.2095406Z ##[end-action id=__36a8bfce-a60a-4f0b-aeee-be61a0278971.__actions_checkout;outcome=success;conclusion=success;duration_ms=267]
