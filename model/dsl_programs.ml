@@ -192,6 +192,70 @@ let i2c_wr_dsl () = i2c_wr_with sta_t
    a bit is (20 + 50 + 55) x 80 ns = 10 us, so SCL runs at 100 kHz. *)
 let i2c_wr_std () = i2c_wr_with ~name:"i2c_wr_std_dsl" 55
 
+(* --------------------------------------------------------- I2C target (write) *)
+(* The other side of i2c_wr_dsl: a write-only I2C TARGET at a fixed 7-bit address.
+   Pins: SDA on out[0] in PINMODE 2 (open drain: the core only ever pulls it low,
+   to ACK) and read back on IN0 and IN3; SCL is an input on IN1 (the target never
+   stretches the clock). Every row lasts one cycle, so the engine follows the
+   controller's clock edge by edge at any I2C speed.
+
+   START (SDA falls while SCL is high) and STOP (SDA rises while SCL is high) are
+   recognised wherever they can occur, by states that remember the SDA level they
+   last saw: IDLE/IGN0 while the bus is not addressed to us, and the high-phase
+   states of every address and data bit. The address is compared bit by bit as
+   it is clocked in (MSB first, then R/W = 0); any mismatch, including a read
+   request, drops to the IGN states without driving SDA, which the controller
+   sees as a NACK. After a match, and after every data byte, the core pulls SDA
+   low for the ACK clock; each data byte is SAVEd for the host (RX_VALID). *)
+let i2c_tgt_dsl ?(addr = 0x2A) () =
+  let scl = In1 and sda = In3 in
+  let rel = 1 and ack = 0 in                                  (* out[0]: 1 releases SDA, 0 pulls it low *)
+  let ign v = if v then "IDLE" else "IGN0" in                 (* not addressed; last SDA level seen *)
+  (* the 8 address-phase bits: 7 address bits MSB first, then R/W, which must be 0 *)
+  let expect i = if i < 7 then (addr lsr (6 - i)) land 1 = 1 else false in
+  let wl i = Printf.sprintf "AL%d" i and wh i = Printf.sprintf "AH%d" i in
+  let addr_states = List.concat_map (fun i -> [
+      (* SCL low: wait for the rising edge, then compare SDA with the expected bit *)
+      st (wl i) [scl; sda] (fun c ->
+          if not c.(0) then hold ~out:rel (wl i)
+          else if c.(1) = expect i then hold ~out:rel (wh i)
+          else hold ~out:rel (ign c.(1)));
+      (* SCL high: a falling SCL ends the bit; SDA moving instead is START or STOP *)
+      st (wh i) [scl; sda] (fun c ->
+          if not c.(0) then hold ~out:(if i = 7 then ack else rel) (if i = 7 then "AKL" else wl (i + 1))
+          else if c.(1) = expect i then hold ~out:rel (wh i)
+          else if c.(1) then hold ~out:rel "IDLE"               (* SDA rose: STOP *)
+          else hold ~out:rel "SW") ])                          (* SDA fell: repeated START *)
+      (List.init 8 Fun.id) in
+  let states = [
+    (* not addressed, SDA last seen high: a fall with SCL high is a START *)
+    st "IDLE" [scl; sda] (fun c ->
+        if c.(1) then hold ~out:rel "IDLE"
+        else if c.(0) then hold ~out:rel "SW" else hold ~out:rel "IGN0");
+    (* not addressed, SDA last seen low: a rise with SCL high is a STOP *)
+    st "IGN0" [scl; sda] (fun c -> if c.(1) then hold ~out:rel "IDLE" else hold ~out:rel "IGN0");
+    (* after a START: wait for SCL to fall before the first address bit *)
+    st "SW" [scl] (fun c -> if c.(0) then hold ~out:rel "SW" else hold ~out:rel (wl 0));
+  ] @ addr_states @ [
+    (* ACK clock: SDA held low while SCL goes high and falls again; then LOAD
+       (only to set the bit counter to 8) and receive data *)
+    st "AKL" [scl] (fun c -> if c.(0) then hold ~out:ack "AKH" else hold ~out:ack "AKL");
+    st "AKH" [scl] (fun c -> if c.(0) then hold ~out:ack "AKH" else load ~out:rel "DL");
+    (* data bit: SHIFT SDA in at the rising edge, remembering its level *)
+    st "DL" [scl; sda] (fun c ->
+        if not c.(0) then hold ~out:rel "DL"
+        else shift ~out:rel (if c.(1) then "DH1" else "DH0"));
+    st "DH0" [scl; sda] (fun c ->
+        if not c.(0) then hold ~out:rel "DF"
+        else if c.(1) then hold ~out:rel "IDLE" else hold ~out:rel "DH0");   (* SDA rose: STOP *)
+    st "DH1" [scl; sda] (fun c ->
+        if not c.(0) then hold ~out:rel "DF"
+        else if c.(1) then hold ~out:rel "DH1" else hold ~out:rel "SW");     (* SDA fell: repeated START *)
+    (* SCL fell: after the eighth bit save the byte and ACK it *)
+    st "DF" [CntZero] (fun c -> if c.(0) then save ~out:ack "AKL" else hold ~out:rel "DL");
+  ] in
+  { pname = "i2c_tgt_dsl"; start = "IDLE"; states; msb_first = true; terminals = [] }
+
 (* ------------------------------------------------------- Nano-Tick trader *)
 (* Fixed 3-byte message ("BUY"), independent of nanotick.py's construction.
    ARM waits on CMP, LOADs and starts the first byte; each byte is 8 SHIFTs

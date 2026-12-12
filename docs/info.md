@@ -33,9 +33,9 @@ The chip is powered down when its design is deselected and loses its tables and 
 them each time the design is selected, and after any reset (rst_n). Tables come from the OCaml toolchain in model/ (run
 model/run_tests.sh to produce compiled_tables.json; see docs/toolchain.md).
 
-The cocotb tests in test/ (27 in all) drive the chip only through these pins, as the demo board's microcontroller
+The cocotb tests in test/ (29 in all) drive the chip only through these pins, as the demo board's microcontroller
 would. test_pfst.py checks the chip's features. test_programs.py loads each program compiled by the toolchain onto the
-chip and decodes the pins: UART transmit and receive (at standard baud rates set by P), SPI transmit in all four modes, I2C write in standard and fast mode, half-duplex UART on one wire, a PS/2
+chip and decodes the pins: UART transmit and receive (at standard baud rates set by P), SPI transmit in all four modes, I2C write in standard and fast mode, an I2C target (also driven by the chip's own controller on the other core), half-duplex UART on one wire, a PS/2
 receiver, an SPI target, a JTAG host reading an IDCODE, an SWD host reading debug-port registers, two protocols running at once on the two cores, and a two-core price watcher in which core 0 receives prices and core 1 sends an SPI order when a price falls
 below a threshold. test_ethernet.py runs parts of 10BASE-T Ethernet with a 40 MHz clock: link test pulses, a Manchester
 transmitter and a frame-start detector. test_mii.py sends complete Ethernet frames as MII nibbles to a model of a PHY
@@ -65,4 +65,5 @@ connected to a real device yet):
 | 10BASE-T frame-start detector | Line in on ui_in[7]; start-of-frame pulse on uio[0]; the line passed through on uo_out[0] (direct) and uo_out[1] (synchronized) | **A 40 MHz project clock** and a line receiver (differential comparator with squelch, 100 ohm termination) turning the receive pair into a 3.3 V logic level. Untested on hardware |
 | JTAG IDCODE reader | TCK uio[0], TMS uio[1], TDI uio[2] (push-pull); TDO in on uio[3] (INMAP) | A JTAG target at 3.3 V (or a level shifter); a 10-pin or 20-pin debug header to uio[3:0] and ground. Untested on hardware: verified against a TAP model in simulation |
 | SWD read | SWDIO uio[0] (PINMODE 3, driven only in the program's `dir` rows, read back through INMAP), SWCLK uio[1] (push-pull) | An SWD target at 3.3 V; a pull-up on SWDIO, and a 10-pin Cortex debug header. Untested on hardware: verified against an SW-DP model in simulation |
+| I2C target | SDA uio[4] (open drain, pulled low only to ACK), SCL uio[5] (input), on core 1 | **Pull-ups to 3.3 V on SDA and SCL**, an I2C controller. To run controller and target on one chip, wire uio[0] to uio[4] and uio[1] to uio[5] |
 | Nano-Tick (both cores) | Prices in on uio[0] (UART); SPI order out on uio[6:4] (CS_n, SCK, MOSI) | USB-UART or the RP2350 as the price source; optional logic analyzer on uio[6:4] |
