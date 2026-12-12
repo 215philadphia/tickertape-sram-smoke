@@ -174,4 +174,14 @@ cd test && make -B
 cd model && ./run_tests.sh
 ```
 
-The first needs Icarus Verilog 12 and cocotb 2.0.1; the second needs `ocamlfind`. Both are open source.
+```bash
+formal/run.sh && formal/mutate.sh
+```
+
+```bash
+cd host/tests && make pure && ./mutate.sh
+```
+
+The RTL tests need Icarus Verilog 12 and cocotb 2.0.1; the model needs `ocamlfind`; the proofs need Yosys, SymbiYosys
+and the cvc5 solver (`formal/mutate.sh` also shows that each of ten planted RTL bugs makes a proof fail); the host
+tests need Python and, for the simulation half, the same Icarus and cocotb. All are open source.

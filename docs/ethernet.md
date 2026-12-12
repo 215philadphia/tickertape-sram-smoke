@@ -353,7 +353,7 @@ first three: the frame is in the table, the PHY does the line coding, and the ge
 | Host bandwidth | Host SPI is at most 4 MHz at a 50 MHz clock (12.5 clock cycles per SCK), so 3.2 MHz at 40 MHz: 3.2 Mb/s into the FIFO at best. The line takes 10 Mb/s. | The host is at least 3.1 times too slow to feed a frame as it is sent. In the tests one pushed byte takes 2.8 us; one byte on the line takes 0.8 us. |
 | TX FIFO | 3 bytes | A frame can carry 3 bytes. The minimum Ethernet frame is 64 bytes from destination address to FCS, 72 with preamble and SFD. |
 | Table size | 64 states x 4 rows | A frame stored in the table instead of the FIFO needs one row per run of equal level. 72 bytes are 576 bits: between 576 and 1152 runs, 9 to 18 times the 64 states. |
-| CRC-32 | None on the chip | The core has no XOR or feedback path. The host could compute the FCS but cannot deliver it in time. |
+| CRC-32 | None on the chip | The core has no XOR or feedback path. The host could compute the FCS but cannot deliver it in time. The competition FAQ counts more of this work (line coding, CRC, clock recovery) done on-chip as better; here the PHY does the line coding and the compiler computes the FCS, so neither is on-chip. |
 | Counting | One counter per core, to 8 | The 62-bit preamble needs the second core as a timer, so a transmitter uses both cores. |
 | Receive sampling | 4 samples per bit at 40 MHz; the two run lengths differ by 2 samples | Tolerates ±12.5 ns of edge displacement; the standard's receiver requirement is 13.5 ns. |
 | Clock | 40 MHz only | At the 50 MHz signoff clock a half bit is 2.5 cycles. |

@@ -167,7 +167,7 @@ Later commits change only documentation, programs and tests, not the RTL or the 
 | Antenna, routing DRC | 0, 0 |
 | IR drop | The IR-drop step runs without errors: worst drop 0.16 mV at 2.6 mW total power (typical corner) |
 | `precheck` job | Pass |
-| `gl_test` job | Pass (19 passed, 2 skipped: the two planted-bug tests check the checkers, not the netlist) |
+| `gl_test` job | Pass: 29 tests, 27 passed, 2 skipped (the two planted-bug tests check the checkers, not the netlist), 0 failed. Counted on [run #116](https://github.com/215philadphia/tickertape-sram-smoke/actions/runs/49027719391), the same layout with every test since added; run #102 ran the 21 tests that existed then |
 
 **Why the SRAM LEF the flow uses has 32 fewer obstructions.** The IHP LEF for
 `RM_IHPSG13_1P_256x32_c2_bm_bist` declares, in every supply column, a Metal4 obstruction at y = 39.085 to

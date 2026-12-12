@@ -85,6 +85,9 @@ the pin by indexing the 16 input pins directly, not through the RTL's `pick_in` 
 
 ## Checking that the proofs can fail
 
+`formal/mutate.sh` reruns all ten of the bugs below, each in a scratch copy of the RTL (`src/` is not touched), and
+fails unless every one is caught; it names the assertion that catches each. It takes about a minute.
+
 A proof that cannot fail proves nothing. Five bugs were planted, one at a time, in copies of the RTL, and each is
 caught with a counterexample: a prescaler off by one, a wait value off by one, the table SRAM written while running,
 the FIFO overflow flag removed, and RESTART clearing `SCR`. The bounded check finds each within 3 to 6 cycles.
@@ -97,6 +100,5 @@ SPI configuration, beyond the bounded depth. The induction counterexamples start
 reach (any `THRESH`, `UOMAP` and `SCR` value), so they are real bugs.
 
 Findings from the proofs: the documentation said `LOAD` from an empty FIFO returns 0; the proof showed it returns
-the last loaded byte, and the docs were corrected. The OCaml golden model does not clear its copy of that byte on
-RESTART, while the RTL does (a minor difference that only matters if a program reads `SR` after a `LOAD` from an
-empty FIFO).
+the last loaded byte, and the docs were corrected. The proofs also showed that the OCaml golden model kept its copy
+of that byte across RESTART while the RTL clears it; the model now clears it too, with a test (`model/main.ml`).
