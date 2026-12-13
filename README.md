@@ -234,15 +234,12 @@ that test design. Results: [docs/gate0.md](docs/gate0.md).
 used as a "bump-in-the-wire" protocol engine. See [design evolution](docs/design-evolution.md) for how the
 concept became the built design.
 
-**Design, implementation, development and engineering:** Jonathan Clark, as described below.
-
 ### The author's role
 
 Jonathan Clark took TickerTape-Out from a one-page concept to a design that passes Tiny Tapeout sign-off, as
-its architect and engineering lead. He worked the way a lead engineer works with a team: AI agents (mainly Claude,
-with ChatGPT, Gemini and Grok used to critique each other's proposals) wrote most of the code and documents, and he
-set the direction, made the design decisions, chose which results to accept, and decided what was merged. Changes
-made with Claude Code went to him as pull requests. [docs/ai-use.md](docs/ai-use.md) lists that work change by change.
+its architect and engineering lead. AI agents (mainly Claude, with ChatGPT, Gemini and Grok used to critique each
+other's proposals) wrote most of the code and documents; he set the direction, made the design decisions, chose
+which results to accept, and decided what was merged. Changes made with Claude Code went to him as pull requests. [docs/ai-use.md](docs/ai-use.md) lists that work change by change.
 
 Decisions that shaped the design:
 
@@ -250,12 +247,12 @@ Decisions that shaped the design:
   of this size through the whole Tiny Tapeout flow ([Gate 0](docs/gate0.md)). The two SRAM-backed cores were built
   only after it passed.
 - **A pin-level transducer, not a byte transducer.** Of two competing specifications he chose the pin-level one
-  (v0.3), where every table row drives the pins directly, over a byte-oriented encoding. That choice is what lets a core
-  drive its pins with exact, per-row timing.
+  (v0.3), where every table row drives the pins directly, over a byte-oriented encoding he had also written
+  ([the road not taken](docs/design-evolution.md#a-road-not-taken-the-byte-transducer)). That choice is what lets a
+  core drive its pins with exact, per-row timing.
 - **Row-controlled pin direction and a pass-through path,** added to the specification before hardening. The `dir`
   bits are what later made one-wire protocols possible with no hardware change: SWD's bus turnaround and the
   half-duplex UART both depend on them. The pass-through makes the chip a literal bump in the wire.
-- **Two identical cores side by side** in the 8x4 allocation, each with its own SRAM, chosen over a stacked layout.
 - **A verification bar, not just tests.** A result counted only when independent checks agreed: protocol references
   written from the specifications rather than from the design, formal proofs that hold for every possible table,
   and bugs planted on purpose to show the tests and proofs can fail ([verification.md](docs/verification.md)).
@@ -266,7 +263,6 @@ Decisions that shaped the design:
   not designed around (PS/2, then JTAG and SWD after the RTL freeze, as tables only). After reading the competition
   FAQ he directed the work toward its standard settings: all four SPI modes, standard UART rates, I2C at 100 and
   400 kHz, both controller and target roles, and concurrent protocols.
-- **A freeze with a written exception process,** so the design judges see is the one that was signed off.
 
 Macro integration (PDN plugin, `odb_sram_stripes.py`, `pdn_cfg.tcl`, config keys)
 is adapted from [WilliamZhang20/protocol-emulator](https://github.com/WilliamZhang20/protocol-emulator)
