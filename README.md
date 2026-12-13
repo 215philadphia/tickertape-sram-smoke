@@ -8,6 +8,11 @@ Each core is a table-driven state machine whose transition table lives in its ow
 `RM_IHPSG13_1P_256x32_c2_bm_bist` SRAM macro, so UART, SPI and I2C are firmware tables, not hardware blocks.
 A host loads tables and configuration over an SPI port.
 
+**Designed and led by Jonathan Clark** (architecture, design decisions, verification standard and sign-off),
+from a concept by David Cox. The implementation was built with AI agents working under his direction; what he
+decided and how the work was checked are set out in [The author's role](#the-authors-role) and
+[docs/ai-use.md](docs/ai-use.md).
+
 ## At a glance
 
 **A protocol is data, not hardware.** Each core is a state machine whose whole program is one 256-word
@@ -229,7 +234,39 @@ that test design. Results: [docs/gate0.md](docs/gate0.md).
 used as a "bump-in-the-wire" protocol engine. See [design evolution](docs/design-evolution.md) for how the
 concept became the built design.
 
-**Design, implementation, development and engineering:** Jonathan Clark.
+**Design, implementation, development and engineering:** Jonathan Clark, as described below.
+
+### The author's role
+
+Jonathan Clark took TickerTape-Out from a one-page concept to a design that passes Tiny Tapeout sign-off, as
+its architect and engineering lead. He worked the way a lead engineer works with a team: AI agents (mainly Claude,
+with ChatGPT, Gemini and Grok used to critique each other's proposals) wrote most of the code and documents, and he
+set the direction, made the design decisions, chose which results to accept, and decided what was merged. Changes
+made with Claude Code went to him as pull requests. [docs/ai-use.md](docs/ai-use.md) lists that work change by change.
+
+Decisions that shaped the design:
+
+- **Prove the riskiest part first.** Before any protocol RTL existed, he had a test design take an IHP SRAM macro
+  of this size through the whole Tiny Tapeout flow ([Gate 0](docs/gate0.md)). The two SRAM-backed cores were built
+  only after it passed.
+- **A pin-level transducer, not a byte transducer.** Of two competing specifications he chose the pin-level one
+  (v0.3), where every table row drives the pins directly, over a byte-oriented encoding. That choice is what lets a core
+  drive its pins with exact, per-row timing.
+- **Row-controlled pin direction and a pass-through path,** added to the specification before hardening. The `dir`
+  bits are what later made one-wire protocols possible with no hardware change: SWD's bus turnaround and the
+  half-duplex UART both depend on them. The pass-through makes the chip a literal bump in the wire.
+- **Two identical cores side by side** in the 8x4 allocation, each with its own SRAM, chosen over a stacked layout.
+- **A verification bar, not just tests.** A result counted only when independent checks agreed: protocol references
+  written from the specifications rather than from the design, formal proofs that hold for every possible table,
+  and bugs planted on purpose to show each check can fail ([verification.md](docs/verification.md)).
+- **One change per flow run.** He had physical-design changes tried one at a time on branches and merged them only
+  on measured results (the SRAM orientation, the repair pass, the move to Tiny Tapeout's `ttihp27a` release with a
+  LEF change justified by measuring the macro's GDS).
+- **Coverage aimed at the judging criteria.** Flexibility is judged first, so he pushed for protocols the chip was
+  not designed around (PS/2, then JTAG and SWD after the RTL freeze, as tables only). After reading the competition
+  FAQ he directed the work toward its standard settings: all four SPI modes, standard UART rates, I2C at 100 and
+  400 kHz, both controller and target roles, and concurrent protocols.
+- **A freeze with a written exception process,** so the design judges see is the one that was signed off.
 
 Macro integration (PDN plugin, `odb_sram_stripes.py`, `pdn_cfg.tcl`, config keys)
 is adapted from [WilliamZhang20/protocol-emulator](https://github.com/WilliamZhang20/protocol-emulator)

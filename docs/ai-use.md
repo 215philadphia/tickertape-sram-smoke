@@ -12,6 +12,11 @@ session. To list them:
 git log --grep="Co-Authored-By: Claude" --format="%h %ad %s" --date=short
 ```
 
+The author, Jonathan Clark, directed all of this work: he chose what to build next, reviewed each change as a pull
+request, decided what was merged, and repeatedly had results re-checked before acting on them; several overstated claims were
+caught that way and corrected before they reached the repository. His design
+decisions are summarised in the README ([The author's role](../README.md#the-authors-role)).
+
 Work done this way (each change goes to the author for review before it is merged):
 
 | Date | Work | How the result was checked |
@@ -43,6 +48,7 @@ Work done this way (each change goes to the author for review before it is merge
 | 2026-12-12 | Covered the FAQ's standard settings: SPI modes 0 to 3 from one generator, standard UART baud rates from one table set by `P`, I2C standard mode (100 kHz) beside fast mode, and a test of two protocols running at once; an I2C timing checker written from the specification's minimums | Limits checked against published device datasheets; each new test made to fail with a planted bug; Claude's first concurrent test did not actually overlap the two protocols and was corrected; the SPI monitor found a real CS-hold fault in the original mode 0 controller, now fixed; full cocotb suite and `model/run_tests.sh` rerun |
 | 2026-12-12 | Wrote the I2C target (`i2c_tgt_dsl`, 25 states), its test against an I2C controller written from the specification, and a test of the chip's own controller writing to the target on the other core | Claude's first versions of both tests had bugs of their own (an ACK window that opened too late in the controller model; two coroutines sharing the host SPI port), found and fixed before trusting the results; three planted target bugs fail the test and two further changes were shown to be equivalent, not counted as caught; full cocotb suite and `model/run_tests.sh` rerun |
 | 2026-12-12 | Wrote `formal/mutate.sh`, which reruns the ten planted RTL bugs from `formal/README.md`; fixed the remaining stale text from the repository audit (formal README, verification commands, the Ethernet CRC note) | Ran the script: all ten caught. The five chip-level bugs end as induction failures (status UNKNOWN), as the README says; each log was checked to fail on the property it targets (C1, C2 or C3) before counting it as caught |
+| 2026-12-12 | Drafted the README's "The author's role" section and the credit line, at the author's request | Every claim checked against the commit history, the project's decision record and the docs before committing; three overstatements in the first draft were cut (that every AI change went through a PR, that the pin-level choice alone enables bit-banging any protocol, and that the I2C target depends on the `dir` bits) |
 
 ## Earlier work
 
