@@ -28,7 +28,7 @@ reading of the trade-off, it says so.
 
 ### A road not taken: the byte transducer
 
-Before the RTL, the author wrote a second, competing specification (29 October 2026, not in this repository):
+Before the RTL, the author wrote a second, competing specification ([29 October 2026, PDF](specs/2026-10-29-byte-transducer-encoding-spec.pdf)):
 a *byte* transducer. Its SRAM address was five bits of state and three bits of "symbol class", where a
 programmable classifier of eight masked comparators sorted each input byte into a class; each row could emit a
 byte, consume input and update a saturating counter. It was aimed at framing layers such as COBS and
