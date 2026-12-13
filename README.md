@@ -258,7 +258,7 @@ Decisions that shaped the design:
 - **Two identical cores side by side** in the 8x4 allocation, each with its own SRAM, chosen over a stacked layout.
 - **A verification bar, not just tests.** A result counted only when independent checks agreed: protocol references
   written from the specifications rather than from the design, formal proofs that hold for every possible table,
-  and bugs planted on purpose to show each check can fail ([verification.md](docs/verification.md)).
+  and bugs planted on purpose to show the tests and proofs can fail ([verification.md](docs/verification.md)).
 - **One change per flow run.** He had physical-design changes tried one at a time on branches and merged them only
   on measured results (the SRAM orientation, the repair pass, the move to Tiny Tapeout's `ttihp27a` release with a
   LEF change justified by measuring the macro's GDS).

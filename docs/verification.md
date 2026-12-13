@@ -1,6 +1,8 @@
 # Verification approach
 
-The design is checked at six levels, each by something written independently of what it checks. Every
+The design is checked at six levels, each by something written independently of what it checks. That rule
+was the author's (Jonathan Clark's) standard for the project: a result was accepted only when an independent
+check agreed, and the tests, compiler checks and proofs were shown to be able to fail ([negative controls](#negative-controls-proving-the-tests-can-fail)). Every
 level below runs in CI on each push; the commands are given so anyone can rerun them with open-source tools.
 
 | Level | What is checked | Where | Runs in CI |
