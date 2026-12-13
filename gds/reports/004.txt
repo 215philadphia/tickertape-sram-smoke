@@ -1,0 +1,122 @@
+Artifact: GDS_logs
+Original path: runs/wokwi/57-openroad-stapostpnr/nom_fast_1p32V_m40C/checks.rpt
+
+
+===========================================================================
+report_checks -unconstrained
+===========================================================================
+======================= nom_fast_1p32V_m40C Corner ===================================
+
+Startpoint: ui_in[4] (input port clocked by clk)
+Endpoint: uo_out[5] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (propagated)
+                                  4.000000    4.000000 ^ input external delay
+     1    0.027688    0.028016    0.017446    4.017446 ^ ui_in[4] (in)
+                                                         ui_in[4] (net)
+                      0.028531    0.000000    4.017446 ^ _5707_/A (sg13cmos5l_buf_1)
+     6    0.042414    0.114749    0.117763    4.135208 ^ _5707_/X (sg13cmos5l_buf_1)
+                                                         _0729_ (net)
+                      0.115045    0.004996    4.140205 ^ _5718_/A (sg13cmos5l_buf_1)
+     3    0.073442    0.194936    0.202225    4.342430 ^ _5718_/X (sg13cmos5l_buf_1)
+                                                         _0730_ (net)
+                      0.194940    0.000818    4.343247 ^ _5003_/A0 (sg13cmos5l_mux4_1)
+     1    0.004921    0.032156    0.162767    4.506014 ^ _5003_/X (sg13cmos5l_mux4_1)
+                                                         _1843_ (net)
+                      0.032156    0.000388    4.506402 ^ _5010_/A0 (sg13cmos5l_mux4_1)
+     2    0.015556    0.055731    0.139253    4.645655 ^ _5010_/X (sg13cmos5l_mux4_1)
+                                                         _1848_ (net)
+                      0.055738    0.000654    4.646309 ^ _5011_/A1 (sg13cmos5l_mux2_1)
+     1    0.004283    0.025399    0.075107    4.721416 ^ _5011_/X (sg13cmos5l_mux2_1)
+                                                         _1849_ (net)
+                      0.025399    0.000181    4.721597 ^ _5012_/B (sg13cmos5l_nand2_1)
+     1    0.004156    0.031120    0.038059    4.759655 v _5012_/Y (sg13cmos5l_nand2_1)
+                                                         _1850_ (net)
+                      0.031120    0.000178    4.759833 v _5013_/B1 (sg13cmos5l_o21ai_1)
+     1    0.038804    0.263332    0.112593    4.872427 ^ _5013_/Y (sg13cmos5l_o21ai_1)
+                                                         uo_out[5] (net)
+                      0.263629    0.007597    4.880023 ^ uo_out[5] (out)
+                                              4.880023   data arrival time
+
+                                 20.000000   20.000000   clock clk (rise edge)
+                                  0.000000   20.000000   clock network delay (propagated)
+                                 -0.250000   19.750002   clock uncertainty
+                                  0.000000   19.750002   clock reconvergence pessimism
+                                 -4.000000   15.750001   output external delay
+                                             15.750001   data required time
+---------------------------------------------------------------------------------------------
+                                             15.750001   data required time
+                                             -4.880023   data arrival time
+---------------------------------------------------------------------------------------------
+                                             10.869977   slack (MET)
+
+
+
+
+===========================================================================
+report_checks --slack_max -0.01
+============================================================================
+======================= nom_fast_1p32V_m40C Corner ===================================
+
+No paths found.
+
+
+===========================================================================
+ report_check_types -max_slew -max_cap -max_fanout -violators
+============================================================================
+======================= nom_fast_1p32V_m40C Corner ===================================
+
+max slew
+
+Pin                                        Limit        Slew       Slack
+------------------------------------------------------------------------
+sram0/A_DIN[2]                          0.380000    0.473652   -0.093652 (VIOLATED)
+sram1/A_WEN                             0.380000    0.429292   -0.049292 (VIOLATED)
+sram1/A_MEN                             0.380000    0.400652   -0.020652 (VIOLATED)
+sram0/A_DIN[3]                          0.380000    0.387939   -0.007939 (VIOLATED)
+sram1/A_DIN[2]                          0.380000    0.383966   -0.003966 (VIOLATED)
+
+max fanout
+
+Pin                                   Limit Fanout  Slack
+---------------------------------------------------------
+clkbuf_0_clk_regs/X                       8     16     -8 (VIOLATED)
+_6951_/X                                  8      9        (VIOLATED)
+fanout194/X                               8      9        (VIOLATED)
+fanout255/X                               8      9        (VIOLATED)
+fanout72/X                                8      9        (VIOLATED)
+
+
+
+===========================================================================
+report_parasitic_annotation -report_unannotated
+============================================================================
+Found 12 unannotated drivers.
+ ena
+ clkload0/X
+ clkload1/X
+ clkload10/X
+ clkload2/X
+ clkload3/X
+ clkload4/X
+ clkload5/X
+ clkload6/X
+ clkload7/X
+ clkload8/X
+ clkload9/X
+Found 0 partially unannotated drivers.
+
+===========================================================================
+max slew violation count 5
+max fanout violation count 5
+max cap violation count 0
+============================================================================
+
+===========================================================================
+check_setup -verbose -unconstrained_endpoints -multiple_clock -no_clock -no_input_delay -loops -generated_clocks
+===========================================================================
