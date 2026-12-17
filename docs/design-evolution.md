@@ -1,6 +1,8 @@
 # Design evolution: from pitch to silicon
 
-The concept behind TickerTape-Out originated with David Cox. It started as a one-page pitch: a
+The concept behind TickerTape-Out originated with David Cox. Jonathan Clark led it from there to the built
+design and made the design decisions this page records ([the author's role](../README.md#the-authors-role)).
+It started as a one-page pitch: a
 "bump-in-the-wire" protocol engine inspired by how trading firms parse market data in FPGAs. The core idea survived intact. Many details did not, and the
 reasons are some of the most interesting engineering in the project. This page sets the original pitch
 next to what was built and explains each change.
@@ -23,6 +25,21 @@ reading of the trade-off, it says so.
 - **Timing closure at 50 MHz** on the Tiny Tapeout flow.
 
 ## What changed, and why
+
+### A road not taken: the byte transducer
+
+Before the RTL, the author wrote a second, competing specification ([29 October 2026, PDF](specs/2026-10-29-byte-transducer-encoding-spec.pdf)):
+a *byte* transducer. Its SRAM address was five bits of state and three bits of "symbol class", where a
+programmable classifier of eight masked comparators sorted each input byte into a class; each row could emit a
+byte, consume input and update a saturating counter. It was aimed at framing layers such as COBS and
+SoupBinTCP, and it was built on Gate 0's proven SRAM so the RTL and the compiler could be written in parallel.
+The spec also recorded its own open problem: a COBS encoder must buffer up to 254 bytes before it can emit a
+group header, and the table word had nowhere to hold them.
+
+The author chose the pin-level design (v0.3) as the design of record instead. Our reading of the trade-off:
+a byte transducer needs something else to turn pin wiggles into bytes, while every protocol the competition
+names (UART, SPI, I2C, and the stretch goals) is defined at the pins, so a machine whose rows drive the pins
+directly covers them with no fixed protocol front end.
 
 ### The table word: 24 bits became 29
 
