@@ -259,10 +259,10 @@ Decisions that shaped the design:
 - **One change per flow run.** He had physical-design changes tried one at a time on branches and merged them only
   on measured results (the SRAM orientation, the repair pass, the move to Tiny Tapeout's `ttihp27a` release with a
   LEF change justified by measuring the macro's GDS).
-- **Coverage aimed at the judging criteria.** Flexibility is judged first, so he pushed for protocols the chip was
-  not designed around (PS/2, then JTAG and SWD after the RTL freeze, as tables only). After reading the competition
-  FAQ he directed the work toward its standard settings: all four SPI modes, standard UART rates, I2C at 100 and
-  400 kHz, both controller and target roles, and concurrent protocols.
+- **Coverage aimed at the judging criteria.** He had protocols the chip was not designed around added: PS/2,
+  then JTAG and SWD after the RTL freeze, as tables only. After reading the competition FAQ he directed the work
+  toward its standard settings: all four SPI modes, standard UART rates, I2C at 100 and 400 kHz, both controller
+  and target roles, and concurrent protocols.
 
 Macro integration (PDN plugin, `odb_sram_stripes.py`, `pdn_cfg.tcl`, config keys)
 is adapted from [WilliamZhang20/protocol-emulator](https://github.com/WilliamZhang20/protocol-emulator)
