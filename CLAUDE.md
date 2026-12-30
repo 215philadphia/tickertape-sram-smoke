@@ -9,14 +9,14 @@ November 9 update; FAQ re-read 2026-12-12). If the page changes, the page wins: 
 
 | Rule | What it means here |
 |---|---|
-| Process: IHP 130 nm CMOS5L via Tiny Tapeout, starting from the Tiny Tapeout IHP Verilog template | The template's main branch targets CMOS5L (the old `cmos5l` branch is no longer needed); its CI uses `tt-gds-action@ttihp27a`, the release the FAQ names. Do not replace the flow. GDS must come from the Tiny Tapeout GitHub Action (`.github/workflows/gds.yaml`). A locally run flow is only allowed via Tiny Tapeout's custom GDS action, and only if the 6-hour GitHub Actions limit is hit. |
+| Process: IHP 130 nm CMOS5L via Tiny Tapeout, starting from the Tiny Tapeout IHP Verilog template | The template's main branch targets CMOS5L (the old `cmos5l` branch is no longer needed); its CI uses `tt-gds-action@ttihp27a`, the release the FAQ names. Tiny Tapeout moved that tag in December 2026 (LibreLane 3.1.0rc1 on 12 Dec, 3.1.0 by 30 Dec), which changed the signoff numbers slightly with no change on our side: compare runs only on the same toolchain (`pdk.json` FLOW_VERSION). Do not replace the flow. GDS must come from the Tiny Tapeout GitHub Action (`.github/workflows/gds.yaml`). A locally run flow is only allowed via Tiny Tapeout's custom GDS action, and only if the 6-hour GitHub Actions limit is hit. |
 | Area: at most **8x4 tiles** (final for the March 2027 shuttle) | `info.yaml` must keep `tiles: "8x4"`. Never grow the die or macro placement beyond the 8x4 template. |
 | Open source | License stays Apache-2.0 (`LICENSE`). Only add third-party code under a compatible open license, with provenance in `README.md`. The repo must be **public at submission** (it may be private before then). |
 | Deadline: **18 January 2027** | Freeze RTL well before: each GDS + precheck + gl_test cycle takes about 1.5 h. |
 | Pins: 24 digital (8 in, 8 out, 8 bidirectional) plus `clk` and `rst_n`; no analog pads | Do not change the top-level port list of `tt_um_tickertape_pfst`. Keep the `info.yaml` pinout accurate. |
 | Reset | Flops do not power up at 0: everything that matters must be reset by `rst_n`. The design loses state when deselected, so the host must be able to reload programs. |
 | Reprogrammable after fabrication | The core value of the entry. Never trade programmability for a fixed-function protocol block. |
-| Sign-off: a clean Tiny Tapeout flow run and precheck | `gds` and `precheck` must pass on `main`. Gate-level simulation (`gl_test`) is strongly recommended: keep it passing. Extra sign-off (e.g. clearing max-cap/slew/fanout) is good practice, not required. Small post-deadline fixes (such as re-hardening) are done with the winners. |
+| Sign-off: a clean Tiny Tapeout flow run and precheck | `gds` and `precheck` must pass on `main`. Gate-level simulation (`gl_test`) is strongly recommended: keep it passing. Extra sign-off (e.g. clearing max-cap/slew/fanout) is good practice, not required. Issues that slip past precheck are fixed with Tiny Tapeout; the FAQ says re-hardening is not expected for 8x4 (pin positions, power grid and floorplan are not planned to change). |
 | Clock | No required frequency; Tiny Tapeout confirmed 60 MHz is OK. The demo board's RP2350 makes the clock (measured: 120 MHz / 2 = 60 MHz, +92 ppm on one board); the FAQ recommends a dedicated oscillator where ±100 ppm matters (10BASE-T). The design runs at 50 MHz (`CLOCK_PERIOD` 20). Custom SDC files are allowed (`PNR_SDC_FILE`, `SIGNOFF_SDC_FILE`) but replace the defaults entirely. |
 | SRAM macros | Allowed, several if area and precheck allow. The flow's power grid can cut stripes around macros; Tiny Tapeout's CMOS5L SRAM example adds an `ExtendPowerStripes` step for this. Do not edit only the LEF to pass precheck. Check LVS and the IR-drop report; Magic DRC errors inside the macro are not a problem. |
 | External parts | Allowed (on a Pmod, 3.3 V I/O). Anything the design needs must be documented in `docs/info.md`. |
@@ -34,7 +34,9 @@ A link to the public repository with:
 6. A write-up of the verification approach
 7. A description of how AI tools were used
 
-A video or demo is optional. The final submission form will be added to the competition page near the deadline.
+A video or demo is optional. Submissions go through the form emailed on 2026-12-23 (linked from that email, not from
+the competition page): one entry per team, by 18 January 2027 11:59 pm AoE; submitting again replaces the entry, and
+only the latest one received by the deadline is judged. The author submits; Claude does not.
 
 ## How entries are judged
 
@@ -51,7 +53,10 @@ No fixed weighting. In order of emphasis on the page:
 - **RTL freeze (since 2026-12-12, at `99ce942`):** do not change `src/` RTL, `info.yaml`, `src/config.json`, the
   flow scripts or the workflows. Programs, tests, the OCaml model and documentation may change. One approved
   exception (2026-12-12): the move to `tt-gds-action@ttihp27a` with the trimmed SRAM LEF (PR #25); once merged, its
-  run #102 is the signoff of record (the earlier one was run #94 on `945fbc8`, `ihp-cmos5l` flow). Any further
+  run #102 was the first signoff on that flow (the earlier one was run #94 on `945fbc8`, `ihp-cmos5l` flow). Second
+  approved exception (2026-12-29): a modified-from-IHP notice comment in the flow LEF (PR #30, Apache-2.0 section
+  4(b)); its run equals no-flow-change runs on the same toolchain in every metric. The signoff of record is the gds
+  run on `main` of the last commit that changes code, tests or flow inputs, as the README states. Any further
   exception needs the author's explicit approval and a full gds + precheck + gl_test cycle.
 
 - Before changing `src/`, `info.yaml`, `src/config.json` or the workflows, check the change against the rules table.

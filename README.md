@@ -169,9 +169,10 @@ flow inputs or the flow configuration; later commits change only documentation.
 | `precheck` job | Pass |
 | `gl_test` job | Pass: 29 tests, 27 passed, 2 skipped (the two planted-bug tests check the checkers, not the netlist), 0 failed |
 
-**The toolchain behind `ttihp27a` changed in December.** The same action ran LibreLane 3.1.0rc1 on 12 December
-([run #121](https://github.com/215philadphia/tickertape-sram-smoke/actions/runs/49037413240), commit `b6c9992`) and
-LibreLane 3.1.0 from 30 December, with a newer tt-support-tools and a few changed defaults. With no change to the RTL
+**The toolchain behind `ttihp27a` changed in December.** Tiny Tapeout moved the `ttihp27a` tag of its action
+(from commit `715292c` to `cb8b422`). On 12 December it ran LibreLane 3.1.0rc1
+([run #121](https://github.com/215philadphia/tickertape-sram-smoke/actions/runs/49037413240), commit `b6c9992`); by
+30 December it ran LibreLane 3.1.0, with a newer tt-support-tools and a few changed defaults. With no change to the RTL
 or the flow configuration, setup slack moved from 9.58 to 9.59 ns, hold from 0.0880 to 0.0881 ns, the standard-cell
 count from 6408 to 6411 and the max-fanout warnings from 5 to 6; DRC, LVS, antenna and IR drop are unchanged. Two
 runs that change no flow input (runs #127 and #128) give exactly the numbers above, metric for metric.

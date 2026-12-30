@@ -43,7 +43,8 @@ hardware so they add as little latency as possible.
 
 The Nano-Tick demo is closer to this than to a trading strategy. One engine extracts a value from a
 stream, hardware compares it with a host-set limit, and the result gates what a second engine may send,
-with no software in the path ([test](../test/test_programs.py), `test_compiled_nanotick`). The `VALID`
+with no software in the decision ([test](../test/test_programs.py), `test_compiled_nanotick`; the host only refills
+the order bytes). The `VALID`
 gate, which stops the comparator acting on the scratch register's reset value, is the kind of detail
 a risk gate needs: it never acts on data that has not arrived.
 
@@ -78,6 +79,6 @@ before deployment.
 ## What Nano-Tick is, and is not
 
 Nano-Tick demonstrates two engines on one chip reacting to each other deterministically with no host in
-the loop: a received price below a threshold produces exactly one 3-byte SPI message per crossing. It is
+the decision (the host only refills the order bytes): a received price below a threshold produces exactly one 3-byte SPI message per crossing. It is
 not an autonomous trading system: it has no order book or risk controls, and its feed is UART, not a
 market-data network. Sending real orders without pre-trade risk checks would not be permitted.
