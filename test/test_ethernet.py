@@ -9,7 +9,7 @@ IEEE 802.3, not from the programs:
 test_eth_planted_bugs then breaks each program in at least two ways and requires the same checkers to object.
 
 The clock is 40 MHz (25 ns) so that one Manchester half bit is exactly 2 cycles. Every test also checks that no
-output pin is ever X or Z once the cores run.
+output pin is X or Z while it records the pins (the recording windows, not setup or the gaps between them).
 
 Environment: ETH_SFD_FRAMES (frames per jitter point, default 40), ETH_NLP_PULSES (default 3).
 At gate level (make GATES=yes) the defaults are 10 frames and 2 pulses, and the planted-bug test is skipped: it
@@ -358,6 +358,11 @@ def preamble_only():
     return e + [(t + 100_000, 0), (t + 600_000, 0)]
 
 
+def same_pulses(rises, model):
+    """The RTL's pulse times equal the Python model's, to within half a clock period."""
+    return len(rises) == len(model) and all(abs(a - b) < CLK_PS // 2 for a, b in zip(rises, model))
+
+
 async def sfd_run(dut, h, table, frames, points):
     """Run frames at each (jitter, dcd, shape) point. Returns {point: [verdicts]} and the RTL-vs-model mismatches."""
     rng = random.Random(2027)
@@ -366,7 +371,7 @@ async def sfd_run(dut, h, table, frames, points):
         res = []
         for _ in range(frames):
             rises, sfd_edge, model = await sfd_frame(dut, h, rng, table, jit, dcd, shape)
-            if [abs(a - b) < CLK_PS // 2 for a, b in zip(rises, model)] != [True] * len(model) or len(rises) != len(model):
+            if not same_pulses(rises, model):
                 mism.append((jit, dcd, rises, model))
             res.append(sfd_verdict(rises, sfd_edge))
         out[(jit, dcd, shape)] = res
@@ -401,6 +406,7 @@ async def test_eth_sfd(dut):
             lag.append((d == v, k))
     rises, sfd_edge, model = await sfd_frame(dut, h, random.Random(1), table, direct=watch)
     assert sfd_verdict(rises, sfd_edge) == "ok", (rises, sfd_edge)
+    assert same_pulses(rises, model), f"RTL and Python model disagree: {rises} vs {model}"
     assert lag and all(d for d, _ in lag), "direct pass-through must follow the line within the cycle"
     assert all(k == 2 for _, k in lag), f"synchronized pass-through must lag exactly 2 clock edges: {lag}"
 
@@ -423,8 +429,9 @@ async def test_eth_sfd(dut):
         rises, _, model = await sfd_frame(dut, h, None, table, edges=wave)
         assert rises == [] and model == [], f"{name}: pulse at {rises}"
     # and the detector still works afterwards
-    rises, sfd_edge, _ = await sfd_frame(dut, h, random.Random(3), table)
+    rises, sfd_edge, model = await sfd_frame(dut, h, random.Random(3), table)
     assert sfd_verdict(rises, sfd_edge) == "ok"
+    assert same_pulses(rises, model), f"RTL and Python model disagree: {rises} vs {model}"
 
 
 # ------------------------------------------------------------------ planted bugs
@@ -436,17 +443,27 @@ async def test_eth_planted_bugs(dut):
 
     # --- link test pulses ---
     pulse, timer = PROGS["nlp_pulse_dsl"], PROGS["nlp_timer_dsl"]
+    # A 12 ms recording holds at most one pulse of the correct 16 ms train, so nlp_check always adds "only N
+    # pulse(s)". Each bug must therefore produce its own violation (`expect`), and the unmodified tables, recorded
+    # the same way, must produce none of those violations (control).
     nlp_bugs = {
-        "pulse 250 ns wide": dict(pulse_table=mutate(pulse, "IDLE", set_wait(9))),
-        "no wait for CMP to fall (a burst of pulses)": dict(pulse_table=mutate(pulse, "REL", set_next(pulse, "IDLE"))),
-        "period 4.6 ms (the long rows shortened)": dict(timer_table=mutate(timer, "W", set_wait(0), rows=(0, 2))),
+        "pulse 250 ns wide": (dict(pulse_table=mutate(pulse, "IDLE", set_wait(9))), " wide"),
+        "no wait for CMP to fall (a burst of pulses)": (dict(pulse_table=mutate(pulse, "REL", set_next(pulse, "IDLE"))),
+                                                        " apart"),
+        "period 4.6 ms (the long rows shortened)": (dict(timer_table=mutate(timer, "W", set_wait(0), rows=(0, 2))),
+                                                    " apart"),
     }
-    for name, kw in nlp_bugs.items():
+    await nlp_setup(h)
+    edges, t_end = await nlp_record(dut, h, 3, 12)
+    bad, _ = nlp_check(edges, t_end)
+    assert not [b for b in bad if " wide" in b or " apart" in b], f"control: correct NLP tables flagged: {bad}"
+    for name, (kw, expect) in nlp_bugs.items():
         await nlp_setup(h, **kw)
         edges, t_end = await nlp_record(dut, h, 3, 12)
         bad, _ = nlp_check(edges, t_end)
-        assert bad, f"planted bug not caught: NLP, {name}"
-        caught.append(f"NLP, {name}: {bad[0]}")
+        hits = [b for b in bad if expect in b]
+        assert hits, f"planted bug not caught: NLP, {name} (violations: {bad})"
+        caught.append(f"NLP, {name}: {hits[0]}")
 
     # --- Manchester transmit ---
     tx, gate = PROGS["eth_tx_dsl"], PROGS["eth_gate_dsl"]

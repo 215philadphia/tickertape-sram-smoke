@@ -2,7 +2,7 @@
 """Seeded random stress tests on the chip RTL. Not part of the default run (they take minutes):
 
     cd test && make -B COCOTB_TEST_MODULES=test_stress               # seed 1
-    cd test && SEED=7 STRESS_FRAMES=150 make -B COCOTB_TEST_MODULES=test_stress
+    cd test && SEED=7 STRESS_FRAMES=200 make -B COCOTB_TEST_MODULES=test_stress
 
 Every failure message carries the seed and the iteration, so a failure can be replayed.
 
@@ -17,7 +17,8 @@ import random
 import cocotb
 
 from test_pfst import Host, bit, start
-from test_programs import PROGS, load, run
+from cocotb.triggers import FallingEdge
+from test_programs import BP, PROGS, load, run, uart_decode
 
 SEED = int(os.environ.get("SEED", "1"))
 FRAMES = int(os.environ.get("STRESS_FRAMES", "60"))
@@ -120,7 +121,7 @@ async def test_stress_tables(dut):
     rng = random.Random(SEED)
     h = await start(dut)
     for rnd in range(ROUNDS):
-        t = [[rng.randrange(1 << 29) for _ in range(256)] for _ in range(2)]
+        t = [[rng.randrange(1 << 32) for _ in range(256)] for _ in range(2)]   # all 32 bits, unused ones too
         for c in (0, 1):
             await h.write_table(c, 0, t[c])
         for c in (1, 0):
@@ -132,16 +133,29 @@ async def test_stress_tables(dut):
 
 @cocotb.test()
 async def test_stress_write_while_running(dut):
-    """A table written while the core runs is ignored: a running UART transmitter's table is unchanged after random
-    write attempts, and the transmitter still works afterwards."""
+    """A table written while the core runs is ignored: random write attempts aimed at the rows of a running UART
+    transmitter's table leave it unchanged, and the transmitter still sends correct frames afterwards."""
     rng = random.Random(SEED)
     h = await start(dut)
     await load(h, 0, "uart_tx_dsl", p=1, out_init=1, pinmode=0b01)
     table = PROGS["uart_tx_dsl"]["table"]
     await run(h, 0)
     for _ in range(ROUNDS * 3):
-        row = rng.randrange(0, 200)
-        await h.write_table(0, row, [rng.randrange(1 << 29) for _ in range(rng.randint(1, 8))])
+        row = rng.randrange(0, len(table))                      # every attempt lands inside the program
+        n = rng.randint(1, len(table) - row)
+        await h.write_table(0, row, [rng.randrange(1 << 32) for _ in range(n)])
     await h.xfer([0x40, 0x00])                                  # stop
     got = await h.read_table(0, 0, len(table))
     assert got == table, f"seed {SEED}: table changed by writes while running"
+    line = []
+
+    async def rec():
+        while True:
+            await FallingEdge(dut.clk)
+            line.append(bit(dut.uio_out, 0))
+    cocotb.start_soon(rec())
+    await run(h, 0)
+    data = [rng.randrange(256) for _ in range(3)]
+    await h.xfer([0x30] + data)
+    await h.cycles(len(data) * 11 * BP + 4 * BP)
+    assert uart_decode(line, BP) == data, f"seed {SEED}: transmitter broken after the write attempts"

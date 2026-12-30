@@ -10,6 +10,8 @@ from cocotb.triggers import FallingEdge, RisingEdge, Timer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 H = 7                                   # host SCK half period in core clocks (3.6 MHz at 50 MHz)
+# A UART transmitter table (20-cycle bit period at P = 1), added with the first RTL (commit 4ab9e75), before the
+# OCaml programs were run on the chip: it does not come from model/compiler.ml, so this test does not depend on it.
 UART = json.load(open(os.path.join(HERE, "uart_tx_b20.json")))
 
 
@@ -113,9 +115,9 @@ async def test_registers(dut):
 
 @cocotb.test()
 async def test_table(dut):
-    """WRITE_TABLE / READ_TABLE through the macro of core 1, across a word and row boundary."""
+    """WRITE_TABLE / READ_TABLE through the macro of core 1, across a word and row boundary, all 32 bits of a word."""
     h = await start(dut)
-    words = [0x1234567, 0x0ABCDEF, 0x1FFFFFF, 0, 0x0000001, 0x1000000, 0x0F0F0F0, 0x1555555]
+    words = [0x1234567, 0xFFFFFFFF, 0x1FFFFFF, 0, 0x0000001, 0xA5000000, 0x0F0F0F0, 0x1555555]   # all 32 bits
     await h.write_table(1, 16, words)
     got = await h.read_table(1, 16, len(words))
     assert got == words, [hex(w) for w in got]

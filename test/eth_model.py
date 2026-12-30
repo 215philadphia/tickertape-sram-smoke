@@ -144,7 +144,8 @@ class Core:
         last = rem_w == 0                                        # P = 1: rem_s is always 0
         st, sa, sb = (0, *self.rsel) if self.boot else (rnext, sela, selb)
         a = (self.s2, 0, 0, 0)[sa]                               # IN1, TX_FULL, IN2 read 0 here
-        b = (int(n_cnt == 0), n_obit, 0, 0)[sb]
+        b = (int(n_cnt == 0), n_obit, 0, 0)[sb]                  # CMP and IN3 read 0 here (on the chip IN3 is
+                                                                 # ui_in[3], high): eth_sfd_dsl uses neither
         issue = (not (self.first or self.rowv)) if self.boot else ((self.first or self.rowv) and last)
         nr = self.t[st << 2 | a << 1 | b] if issue else self.r
         if self.first:
