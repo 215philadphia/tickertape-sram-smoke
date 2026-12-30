@@ -132,7 +132,7 @@ let neg_corrupted_wait () =
   check "neg: one corrupted wait bit in UART RX table (must fail)" (fun () ->
       let v = Refs.load "uart_rx.vec" in
       let table = Array.copy v.table in
-      corrupt_bit_in_table table 4 12;                (* flip a wait bit in a data-shift row *)
+      corrupt_bit_in_table table 4 12;                (* flip a wait bit in the start-bit check row (a HOLD) *)
       let c = Pfst.create ~table ~p:v.p ~msb_first:v.msb ~reset_sel:v.reset_sel in
       Array.iter (fun bit -> ignore (Pfst.step c ~raw_in:[| bit; 0; 0; 0 |] ~cmp:0)) v.ints;
       if Pfst.rx_bytes_in_order c = Array.to_list v.ints then
@@ -158,17 +158,23 @@ let neg_no_valid_gate () =
 let neg_bad_reset_sel () =
   check "neg: wrong reset select on a late-writing host (must desync)" (fun () ->
       let v = Refs.load "uart_tx.vec" in
-      let bad_reset_sel = (0, 0) in
-      let c = Pfst.create ~table:v.table ~p:v.p ~msb_first:v.msb ~reset_sel:bad_reset_sel in
-      for _ = 1 to 50 do ignore (Pfst.step c ~raw_in:[| 0; 0; 0; 0 |] ~cmp:0) done;
-      ignore (Pfst.host_write c 0x42);
-      let wave = Array.init 5000 (fun _ -> Pfst.step c ~raw_in:[| 0; 0; 0; 0 |] ~cmp:0) in
-      let bits = Array.map (fun x -> x land 1) wave in
-      let bp = 50_000_000.0 /. 115200.0 /. float_of_int v.p in
-      match Refs.uart_decode bits bp with
-      | [0x42], _ -> failwith "SHOULD HAVE FAILED: wrong reset select still decoded correctly"
-      | _ -> ()
-      | exception _ -> ())
+      (* Run the table with reset select [rsel], let a slow host push 0x42 after 50 cycles, decode the line.
+         The wave is in real clock cycles, so the bit period is not divided by P (see test_uart_tx). *)
+      let decode rsel =
+        let c = Pfst.create ~table:v.table ~p:v.p ~msb_first:v.msb ~reset_sel:rsel in
+        for _ = 1 to 50 do ignore (Pfst.step c ~raw_in:[| 0; 0; 0; 0 |] ~cmp:0) done;
+        ignore (Pfst.host_write c 0x42);
+        let wave = Array.init 5000 (fun _ -> Pfst.step c ~raw_in:[| 0; 0; 0; 0 |] ~cmp:0) in
+        let bits = Array.map (fun x -> x land 1) wave in
+        match Refs.uart_decode bits (50_000_000.0 /. 115200.0) with
+        | bytes, _ -> Some bytes
+        | exception _ -> None in
+      (* Control for the control: with the program's own reset select the same setup must decode 0x42,
+         otherwise a failure below would prove nothing. *)
+      if decode v.reset_sel <> Some [0x42] then
+        failwith "control broken: the correct reset select does not decode 0x42";
+      if decode (0, 0) = Some [0x42] then
+        failwith "SHOULD HAVE FAILED: wrong reset select still decoded correctly")
 
 let neg_corrupted_op () =
   check "neg: LOAD turned into HOLD in UART TX table (must fail)" (fun () ->
@@ -222,7 +228,7 @@ let visited_rows (v : Refs.vector) txn =
   Hashtbl.fold (fun k v acc -> (k, v) :: acc) seen []
 
 let neg_restart_leaves_stale_rx () =
-  check "restart: clears the rx_bytes log, keeps SCR (spec v1.1 section 5)" (fun () ->
+  check "restart: clears the rx_bytes log, keeps SCR (as the RTL)" (fun () ->
       let v = Refs.load "i2c_wr.vec" in
       let txn : I2c_env.txn = { kind = `W; addr = 0x50; payload = [0x00]; nread = 0; slave_data = [] } in
       let c = Pfst.create ~table:v.table ~p:v.p ~msb_first:v.msb ~reset_sel:v.reset_sel in
@@ -233,7 +239,7 @@ let neg_restart_leaves_stale_rx () =
       c.Pfst.rx_bytes <- [0xAA; 0xBB]; c.Pfst.scr <- 0x42;
       Pfst.restart c;
       if c.Pfst.rx_bytes <> [] then failwith "rx_bytes survived a restart";
-      if c.Pfst.scr <> 0x42 then failwith (Printf.sprintf "SCR changed by restart (0x%02x; spec v1.1: kept)" c.Pfst.scr);
+      if c.Pfst.scr <> 0x42 then failwith (Printf.sprintf "SCR changed by restart (0x%02x; the RTL keeps it)" c.Pfst.scr);
       let results, terr = I2c_env.run v [txn] in
       if terr <> [] then failwith "unrelated: timing violations after restart";
       match results with

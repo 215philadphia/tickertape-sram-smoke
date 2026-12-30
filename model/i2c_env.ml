@@ -1,6 +1,6 @@
 (* Independent I2C environment: reactive open-drain slave and a fast-mode
    timing checker, written from the I2C spec, not transliterated from
-   i2c.py's Slave/check_timing. Exercises the imported master table. *)
+   the earlier Python model's slave and timing checker. Exercises the imported master table. *)
 
 type mode = Idle | Rx | Acking | Tx | TxNext | MAck | Ignore
 

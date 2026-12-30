@@ -125,7 +125,7 @@
     // T7: a SAVE while RX_VALID is still set raises RX_OVR; RX_OVR is raised by nothing else
     if ($past(do_save && rst_n && rx_valid_o)) assert(rx_ovr_o);
     if ($past(rst_n) && rx_ovr_o && !$past(rx_ovr_o)) assert($past(do_save && rx_valid_o));
-    // T8: RESTART keeps SCR (spec v1.1 section 5); only reset clears it. RX_VALID changes only by READ_SCR.
+    // T8: RESTART keeps SCR (docs/architecture.md, "Host interface"); only reset clears it. RX_VALID changes only by READ_SCR.
     if ($past(rst_n && restart)) begin
       assert(scr_o == $past(scr_o));
       assert(rx_valid_o == ($past(rx_valid_o) && !$past(rx_clear)));

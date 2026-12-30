@@ -1,7 +1,7 @@
-(* Programs written directly in the step-5 DSL (compiler.ml), independent of
-   the Python programs.py/i2c.py FSM constructions even though they target
+(* Programs written directly in the DSL (compiler.ml), independent of the
+   earlier Python model's FSM constructions (not in this repo) even though they target
    the same protocols — this is what the compiler is for. State counts here
-   are expected to roughly match the earlier measured ones (spec v0.3 §8)
+   are expected to roughly match the earlier Python ones
    since they're the same protocols under the same constraints (prescaler,
    counter, one row per bit), not because anything was copied. *)
 
@@ -129,7 +129,7 @@ let spi_tx_dsl () = { (spi_tx_mode 0) with pname = "spi_tx_dsl" }
 
 (* ----------------------------------------------------------------- I2C ---- *)
 (* Write-only I2C master, fast mode (400 kHz) at 50 MHz, P=1, written
-   directly in the DSL — independent of i2c.py's construction even though
+   directly in the DSL — independent of the earlier Python construction even though
    it necessarily targets the same wire protocol (the timing constants below
    are the same real-world I2C minimums already used and validated
    elsewhere in this project, not copied FSM code). Pins: In0=SDA, In1=SCL,
@@ -257,12 +257,11 @@ let i2c_tgt_dsl ?(addr = 0x2A) () =
   { pname = "i2c_tgt_dsl"; start = "IDLE"; states; msb_first = true; terminals = [] }
 
 (* ------------------------------------------------------- Nano-Tick trader *)
-(* Fixed 3-byte message ("BUY"), independent of nanotick.py's construction.
+(* Fixed 3-byte message ("BUY"), independent of the earlier Python construction.
    ARM waits on CMP, LOADs and starts the first byte; each byte is 8 SHIFTs
-   gated on CNT_ZERO, with the LOAD for the next byte folded into the last
-   SHIFT's transition (so the message length is fixed by the program, not
-   by how full the host keeps the FIFO — the correctness property spec v0.3
-   section 7 requires); after the 3rd byte, wait for CMP to clear (WCLR)
+   gated on CNT_ZERO, with the LOAD for the next byte on the H row that sees
+   CNT_ZERO after the 8th SHIFT (so the message length is fixed by the
+   program, not by how full the host keeps the FIFO); after the 3rd byte, wait for CMP to clear (WCLR)
    before re-arming, so a sustained crossing fires once, not repeatedly. *)
 let nt_trader_dsl () =
   let states = [
@@ -556,7 +555,6 @@ let swd_read_dsl () =
         st "DONE" [] (fun _ -> lo_d Hold "DONE") ] in
   { pname = "swd_read_dsl"; start = "RST"; states; msb_first = false; terminals = ["DONE"] }
 
-(* A wait field out of range. *)
 (* ------------------------------------------- half-duplex single-wire UART (v1.1) *)
 (* One wire: out[0] on a PINMODE 3 pin, read back through IN0. Send one request
    byte from the FIFO while driving the wire (dir[0] = 1 on the start, data and
@@ -591,6 +589,7 @@ let bad_too_many_states () =
   let states = List.init 65 (fun i -> st (name i) [] (fun _ -> hold (name ((i + 1) mod 65)))) in
   { pname = "bad_too_many_states"; start = "S0"; states; msb_first = false; terminals = [] }
 
+(* A wait field out of range. *)
 let bad_wait_range () =
   let states = [ st "IDLE" [] (fun _ -> hold ~wait:999 "IDLE") ] in
   { pname = "bad_wait_range"; start = "IDLE"; states; msb_first = false; terminals = [] }
@@ -633,6 +632,32 @@ let bad_too_many_inputs () =
   ] in
   { pname = "bad_too_many_inputs"; start = "IDLE"; states; msb_first = false; terminals = [] }
 
+(* The remaining static checks, one control each (docs/toolchain.md, "What the compiler checks"). *)
+let bad_duplicate_state () =
+  let states = [ st "IDLE" [] (fun _ -> hold "IDLE"); st "IDLE" [] (fun _ -> hold "IDLE") ] in
+  { pname = "bad_duplicate_state"; start = "IDLE"; states; msb_first = false; terminals = [] }
+
+let bad_undeclared_start () =
+  let states = [ st "IDLE" [] (fun _ -> hold "IDLE") ] in
+  { pname = "bad_undeclared_start"; start = "BEGIN"; states; msb_first = false; terminals = [] }
+
+(* IN0 and IN1 are both slot-A sources, so they cannot go in different slots. *)
+let bad_same_slot () =
+  let states = [ st "IDLE" [In0; In1] (fun _ -> hold "IDLE") ] in
+  { pname = "bad_same_slot"; start = "IDLE"; states; msb_first = false; terminals = [] }
+
+let bad_out_range () =
+  let states = [ st "IDLE" [] (fun _ -> hold ~out:16 "IDLE") ] in
+  { pname = "bad_out_range"; start = "IDLE"; states; msb_first = false; terminals = [] }
+
+let bad_osel_range () =
+  let states = [ st "IDLE" [] (fun _ -> hold ~osel:2 "IDLE") ] in
+  { pname = "bad_osel_range"; start = "IDLE"; states; msb_first = false; terminals = [] }
+
+let bad_undeclared_terminal () =
+  let states = [ st "IDLE" [] (fun _ -> hold "IDLE") ] in
+  { pname = "bad_undeclared_terminal"; start = "IDLE"; states; msb_first = false; terminals = ["DONE"] }
+
 (* ================================================== 10BASE-T Ethernet (docs/ethernet.md) *)
 (* All of these assume a 40 MHz chip clock: one bit time is 100 ns = 4 cycles and one Manchester half bit is
    50 ns = 2 cycles. At the 50 MHz signoff clock a half bit would be 2.5 cycles, which whole rows cannot make.
@@ -646,7 +671,7 @@ let eth_hi = 0b01 and eth_lo = 0b10 and eth_idle = 0b00
 
 (* ---- link pulse timer (core 0, P = 256, MSB first, THRESH = 0x80, one byte 0x40..0x7F pushed at setup) ----
    CMP is high for the S and D rows and low for the rest of the period. The period is fixed by the table:
-   (196 + 256 + 255 + 1) + 7 x 256 = 2500 rows-units of P = 256 cycles = 640 000 cycles = 16.000 ms at 40 MHz.
+   (196 + 256 + 255 + 1) + 7 x 256 = 2500 row units of P = 256 cycles = 640 000 cycles = 16.000 ms at 40 MHz.
    The seven long rows are one state looping on the bit counter (LOAD sets it to 8, the D row and each W row
    shift once). The start state is W with the counter at 0, so the first row is the LOAD. After the setup byte
    is popped the FIFO is empty and LOAD reloads the same byte for ever, so nothing further is needed from the
@@ -693,7 +718,7 @@ let eth_gate_dsl () =
    Data: a bit needs a row per half, and each row's level depends on the bit, so a state reads OBIT (slot B).
    CNT_ZERO is in slot B too, so the same state cannot also ask "was that the last bit?". The eight bit positions
    are therefore unrolled (F0/S0 .. F7/S7) and no counter is used; F7 reads OBIT with TX_FULL (slot A) to load the
-   next byte or end the frame. F rows LOAD (bit 7 is already in OBIT), S rows SHIFT the next bit out. *)
+   next byte or end the frame. F rows HOLD (F7 LOADs the next byte when one is waiting), S rows SHIFT the next bit out. *)
 let eth_etd = 12                           (* start of idle: 12 cycles = 300 ns HI *)
 let eth_tx_dsl () =
   let first b = if b then eth_lo else eth_hi and second b = if b then eth_hi else eth_lo in

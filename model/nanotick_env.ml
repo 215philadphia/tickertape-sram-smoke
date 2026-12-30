@@ -1,6 +1,6 @@
 (* Independent Nano-Tick environment. Own price-stream generator (OCaml's
-   Random, own regime logic, not transliterated from nanotick.py), own
-   comparator/VALID orchestration (matches spec v0.3 section 3's definition:
+   Random, own regime logic, not transliterated from the earlier Python model), own
+   comparator/VALID orchestration (matches docs/architecture.md, "Linking the cores":
    CMP <- VALID & SCR < THRESH, VALID set by the first SAVE), own SPI decode. *)
 
 let thresh = 100
@@ -47,7 +47,7 @@ type order = { t_cs : int; mutable bytes : int list; mutable t_end : int }
 
 (* Runs rx_core (UART RX) and trader_core (SPI TX) together for `n` prices,
    with the comparator/VALID logic owned by this function, exactly as
-   spec v0.3 section 3 defines it (not inside the core). *)
+   docs/architecture.md defines it (not inside the core). *)
 let run ~rx_core ~trader_core ~wave ~msg =
   let cmp = ref 0 and valid = ref false in
   let cs_prev = ref 1 and sck_prev = ref 0 and cur = ref None and bits = ref [] in

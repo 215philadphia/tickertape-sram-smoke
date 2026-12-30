@@ -1,4 +1,4 @@
-(* Step 5: applicative, deep-embedded PFST compiler.
+(* Applicative, deep-embedded PFST compiler.
 
    Audit finding 9 (concept doc) was that a monadic DSL's bind hides its
    continuation inside an opaque OCaml closure, so the compiler can't walk
@@ -7,9 +7,9 @@
    signals it reads and a total function from their values to a row. That's
    fully enumerable without executing anything host-language-dynamic, which
    is what lets `compile` below do reachability and deadlock analysis by
-   just walking the data, the same way Python's Program.compile() did.
+   just walking the data, as the earlier Python compiler (not in this repo) did.
 
-   Emits the same bit-table format pfst.ml and encode.py agree on, so a
+   Emits the table word format of docs/architecture.md, which pfst.ml executes, so a
    compiled program runs on the already-validated golden-model core and can
    be checked with the already-independent UART/SPI/I2C references. *)
 
@@ -20,7 +20,7 @@ type src = In0 | In1 | TxFull | In2 | CntZero | Obit | Cmp | In3
 let slot_a = [| In0; In1; TxFull; In2 |]
 let slot_b = [| CntZero; Obit; Cmp; In3 |]
 
-(* dir (spec v1.1): per-row drive enable of out[3:0] for pins in PINMODE 3, word bits [28:25].
+(* dir (docs/architecture.md): per-row drive enable of out[3:0] for pins in PINMODE 3, word bits [28:25].
    0 = released; every pre-v1.1 program leaves it 0. *)
 type row = { next : string; wait : int; out : int; osel : int; op : op; dir : int }
 
@@ -38,7 +38,7 @@ type program = {
   terminals : string list;         (* states exempt from the deadlock check: by
                                        design they have no table edge back to
                                        `start` because the host, not the FSM,
-                                       recovers them (spec v0.3 §7's DONE +
+                                       recovers them (the DONE +
                                        RESTART convention). Declaring a state
                                        here is a claim the person compiling
                                        makes, not something this compiler can
@@ -53,14 +53,14 @@ let slot_index arr s = let r = ref (-1) in
   Array.iteri (fun i x -> if x = s then r := i) arr; !r
 
 (* Every (state, input-combo) row, plus which slot each of the state's
-   `inputs` landed in — mirrors encode.py's assign(). *)
+   `inputs` landed in (the earlier Python encoder made the same assignment). *)
 let place_inputs st =
   match st.inputs with
   | [] -> (None, None)
   | [s] ->
     if slot_index slot_a s >= 0 then (Some s, None)
     else if slot_index slot_b s >= 0 then (None, Some s)
-    else err "state %s: %s fits neither slot" st.name "input"
+    else err "state %s: its input fits neither slot" st.name
   | [s1; s2] ->
     let a1 = slot_index slot_a s1 >= 0 and a2 = slot_index slot_a s2 >= 0 in
     let b1 = slot_index slot_b s1 >= 0 and b2 = slot_index slot_b s2 >= 0 in
@@ -114,12 +114,15 @@ let compile (p : program) =
   if unreachable <> [] then
     err "unreachable state(s): %s" (String.concat ", " unreachable);
   (* Deadlock / trap check: from every reachable state, either the start
-     state or a declared terminal must still be reachable — i.e. no input
-     sequence can strand the engine somewhere it can never be recovered
-     from, by the FSM's own edges or by a host RESTART. This is the general
+     state or a declared terminal must still be reachable in the state graph.
+     The check is structural: every input a state reads is treated as free,
+     including internal flags (CNT_ZERO, OBIT, TX_FULL) whose values the
+     program itself determines. So a state that waits on a flag that can no
+     longer change (e.g. CNT_ZERO after a LOAD with no SHIFT in the loop)
+     passes; such a program is caught by simulation, not here. This is the general
      form of the bug the I2C abort path had (stale TX byte, no path back to
-     a state that would accept a fresh transaction) before §7's DONE/RESTART
-     convention — but §7's own DONE state is legitimately a table sink (the
+     a state that would accept a fresh transaction) before the DONE/RESTART
+     convention — but that convention's DONE state is legitimately a table sink (the
      host recovers it externally), which a first version of this check
      didn't know how to tell apart from a real trap: it flagged every state
      in a DONE-terminated program, since every state's only edge eventually
@@ -156,7 +159,7 @@ let compile (p : program) =
          a row: a slot the state doesn't read is still sampled at runtime
          (whatever the previous row's selA/selB left it pointing at), so a
          don't-care slot's two values get duplicate rows, not a gap — the
-         same convention encode.py uses, and for the same reason: leaving
+         same convention the earlier Python encoder used, and for the same reason: leaving
          an address unfilled (defaulting to word 0) is a live bug, not a
          theoretical one, since nothing stops that address from actually
          being addressed. *)
@@ -174,7 +177,7 @@ let compile (p : program) =
       in
       List.iter (fun (c, (a, b)) ->
           let r = st.rowfn c in
-          if not (Hashtbl.mem by_name r.next) then err "unreachable next %s" r.next;
+          if not (Hashtbl.mem by_name r.next) then err "row targets undeclared state %s" r.next;
           if r.wait < 0 || r.wait > 255 then err "state %s: wait %d out of range" st.name r.wait;
           if r.out < 0 || r.out > 15 then err "state %s: out %d out of range" st.name r.out;
           if r.osel <> 0 && r.osel <> 1 then err "state %s: osel must be 0/1" st.name;
