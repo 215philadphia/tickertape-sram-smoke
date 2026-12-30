@@ -5,11 +5,11 @@ use.
 
 ## Recorded in this repository
 
-Commits made with Claude Code (Anthropic) carry a `Co-Authored-By: Claude` trailer and a link to the
-session. To list them:
+Commits made with Claude Code (Anthropic) carry a `Co-Authored-By: Claude` trailer, a `Claude-Session:` link to the
+session, or both (a few carry only the session link). To list them:
 
 ```bash
-git log --grep="Co-Authored-By: Claude" --format="%h %ad %s" --date=short
+git log --grep="Co-Authored-By: Claude" --grep="Claude-Session:" --format="%h %ad %s" --date=short
 ```
 
 Work done this way (each change goes to the author for review before it is merged):
@@ -43,6 +43,11 @@ Work done this way (each change goes to the author for review before it is merge
 | 2026-12-12 | Covered the FAQ's standard settings: SPI modes 0 to 3 from one generator, standard UART baud rates from one table set by `P`, I2C standard mode (100 kHz) beside fast mode, and a test of two protocols running at once; an I2C timing checker written from the specification's minimums | Limits checked against published device datasheets; each new test made to fail with a planted bug; Claude's first concurrent test did not actually overlap the two protocols and was corrected; the SPI monitor found a real CS-hold fault in the original mode 0 controller, now fixed; full cocotb suite and `model/run_tests.sh` rerun |
 | 2026-12-12 | Wrote the I2C target (`i2c_tgt_dsl`, 25 states), its test against an I2C controller written from the specification, and a test of the chip's own controller writing to the target on the other core | Claude's first versions of both tests had bugs of their own (an ACK window that opened too late in the controller model; two coroutines sharing the host SPI port), found and fixed before trusting the results; three planted target bugs fail the test and two further changes were shown to be equivalent, not counted as caught; full cocotb suite and `model/run_tests.sh` rerun |
 | 2026-12-12 | Wrote `formal/mutate.sh`, which reruns the ten planted RTL bugs from `formal/README.md`; fixed the remaining stale text from the repository audit (formal README, verification commands, the Ethernet CRC note) | Ran the script: all ten caught. The five chip-level bugs end as induction failures (status UNKNOWN), as the README says; each log was checked to fail on the property it targets (C1, C2 or C3) before counting it as caught |
+| 2026-12-12 | Moved the flow to Tiny Tapeout's `ttihp27a` action and found why its IR-drop step failed: the IHP SRAM LEF declares 32 Metal4 obstructions where the macro's GDS has no metal; wrote `tools/trim_sram_lef.py` and the flow LEF without them (PR #25, a freeze exception approved by the author) | One flow change per GDS run (runs #100 to #102); the 32 rectangles measured against the macro's GDS (0 um² of Metal4); DRC, LVS, precheck and gate-level tests all pass; the approach credited to kdp1965/ihp-um-janestreet-prism |
+| 2026-12-29 | Full audit of the repository against the competition page, the FAQ and the submission email: every file read, every documentation claim checked against the RTL, tests, model, workflows and published CI reports | Every suite rerun (RTL 29/29, model, formal with its 10 planted bugs, host with its planted bugs); findings re-checked by hand before being reported; the list and the author's decisions kept in the project |
+| 2026-12-29 | Fixes from the audit to the tests, model and host (PR #29): a model negative control and two Ethernet planted-bug checks that could never fail, the host Nano-Tick board configuration (P = 256 in an 8-bit register), the board's SPI timing, stronger stress and table tests, six new must-reject compiler controls, stale comments | Each repaired check was made to fail on a planted bug before it was counted (including an RTL that accepts table writes while running); every suite rerun; CI green including gds, precheck and gl_test |
+| 2026-12-29 | Modified-from-IHP notice in the flow LEF, as Apache-2.0 section 4(b) asks (PR #30, a freeze exception approved by the author), in its own GDS run | Found that Tiny Tapeout had moved the `ttihp27a` tag to LibreLane 3.1.0 in the meantime; showed the LEF comment changes nothing by comparing every signoff metric with two runs that change no flow input (identical); the author accepted |
+| 2026-12-30 | Documentation corrections from the audit: the signoff section rebuilt on the current `main` run, wrong and stale statements fixed, claims narrowed to what the tests check, the verification write-up's planted-bug list made a table, credits completed | Each statement checked against the code, tests and CI reports; outcomes of planted bugs given only where a run recorded them |
 
 ## Earlier work
 

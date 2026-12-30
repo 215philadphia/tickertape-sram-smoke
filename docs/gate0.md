@@ -74,9 +74,9 @@ Gate 0 passed, but it also left warnings, recorded at the time as things to carr
 
 | Warning at Gate 0 | What happened in the PFST design |
 |---|---|
-| 24 max-slew and 11 to 14 max-capacitance violations at the macro's pins | The same class of violation appeared at both macros' pins (21 max-cap, 11 max-slew). Flipping both macros so their pins face the logic cleared every capacitance violation; one slew violation remains ([README](../README.md#signoff-status)) |
-| Hold-fix delay cells sit in the SRAM address path | They are the drivers of the remaining slew violation |
-| `[PSM-0069] Check connectivity failed on VPWR / VGND` in the IR-drop step, while LVS was clean | Still accepted by configuration (`ERROR_ON_PDN_VIOLATIONS: 0`); LVS remains the power-connectivity signoff. IR-drop numbers from the flow are not relied on |
+| 24 max-slew and 11 to 14 max-capacitance violations at the macro's pins | The same class of violation appeared at both macros' pins (21 max-cap, 11 max-slew). Flipping both macros so their pins face the logic cleared every capacitance violation and, on that flow, all but one slew violation. The current flow reports 0 max-cap and 8 max-slew, all at SRAM control and write-data inputs ([README](../README.md#signoff-status)) |
+| Hold-fix delay cells sit in the SRAM address path | On the earlier flow they drove the one remaining slew violation (`sram1/A_ADDR[1]`); the current violators are control and write-data pins, not address pins |
+| `[PSM-0069] Check connectivity failed on VPWR / VGND` in the IR-drop step, while LVS was clean | Now reported only by the power-grid generator, before `ExtendPowerStripes` joins the SRAM columns to the stripes, and accepted by configuration (`ERROR_ON_PDN_VIOLATIONS: 0`). Since the move to `ttihp27a` the IR-drop step itself sees the finished grid, reports no connectivity error, and its numbers are reported; LVS remains the power-connectivity signoff |
 | No `M3.f` DRC error at the macro edge | Still none with two macros |
 
 ## Provenance and limits

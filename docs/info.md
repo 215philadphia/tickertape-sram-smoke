@@ -17,8 +17,8 @@ Every row lasts exactly P x (1 + wait) clock cycles.
 Two features make it a literal bump-in-the-wire and let it drive bidirectional buses. Any of uo_out[5:0] can
 forward an input pin (UOMAP bit 7): directly, with only gate delay, or through a 2-flop synchronizer (1-2 clock
 cycles), while a core parses the same line. And a pin in PINMODE 3 is driven only in rows whose direction bits
-say so, so a program can turn a line around mid-transaction. Half-duplex serial on a single wire is demonstrated; other shared-wire
-protocols such as SWD need the same kind of turnaround. The SRAM returns data one cycle after the address, so the next row is read
+say so, so a program can turn a line around mid-transaction: half-duplex serial on a single wire and the SWD debug
+port's data line are demonstrated this way. The SRAM returns data one cycle after the address, so the next row is read
 in the last cycle of the current one.
 
 ## How to test
@@ -43,7 +43,7 @@ chip. Driving the line itself the chip cannot send a full frame; through a PHY c
 
 ## Clock
 
-Timing is closed for a 50 MHz clock (`CLOCK_PERIOD` 20 ns), with 6.2 ns of worst setup slack across corners in the
+Timing is closed for a 50 MHz clock (`CLOCK_PERIOD` 20 ns), with 9.6 ns of worst setup slack across corners in the
 signoff run. Higher clocks have not been checked by the flow.
 
 On the Tiny Tapeout demo board the RP2350 generates the clock. Tiny Tapeout measured 60 MHz from it (120 MHz divided

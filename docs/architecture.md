@@ -6,6 +6,11 @@ table of up to 256 32-bit words loaded into a core's SRAM after fabrication. The
 [`src/pfst_core_sram.v`](../src/pfst_core_sram.v) (one core) and [`src/pfst_chip.v`](../src/pfst_chip.v)
 (host port, registers, pin mux, comparator).
 
+This page is the chip's specification. Comments in the RTL and the model also cite the numbered specifications the
+design was developed from (v0.3, a "v1 timing" amendment and v1.1). Those are not published, and their section
+numbers are not used anywhere else; where this page or the RTL differs from them, this page and the RTL are
+authoritative.
+
 ```
              ui_in / uio_in (24 pins)                                  uo_out / uio_out
                     |                                                        ^
@@ -65,7 +70,7 @@ One 32-bit word per row. Bits [31:29] are unused.
 | [10:7] | `out` | Values of the core's four outputs `out[3:0]` for this row |
 | [18:11] | `wait` | Row length: the row lasts P x (1 + wait) clock cycles |
 | [24:19] | `next` | Next state, 0 to 63 |
-| [28:25] | `dir` | Drive enable per output, used only by pins in PINMODE 3 (spec v1.1) |
+| [28:25] | `dir` | Drive enable per output, used only by pins in PINMODE 3 (added in v1.1; 0 in older tables) |
 
 **Operations** (`op`), applied once when the row takes effect:
 
@@ -153,7 +158,7 @@ Core registers sit at `0x00 + n` for core 0 and `0x10 + n` for core 1.
 | 6 | `INMAP23` | `0x32` | `IN2` source [3:0], `IN3` source [7:4] |
 | 7 | `DONE_STATE` | `0xFF` | State whose fetch sets `DONE` (`0xFF`: none) |
 | 8 | `STATUS` (read) | | `{TX level[1:0], TX_OVR, FLAG, RX_OVR, RX_VALID, DONE, RUN}` |
-| 9 | `STATE` (read) | | Current state |
+| 9 | `STATE` (read) | | The state the next row will be fetched from, which is the `next` field of the row in effect; 0 while stopped |
 | 10 | `OUT_INIT` | 0 | Output values while stopped and after RESTART |
 
 | Address | Register | Contents |

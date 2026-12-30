@@ -71,12 +71,13 @@ frame it builds itself with Python's `struct` and `zlib.crc32`.
 | Timing against the sampling edge | Worst setup 170 ns, worst hold 196 ns (required here: 100 ns each) |
 | `TX_EN` | Rises in the same cycle as the first preamble nibble, falls in the same cycle `TXD` returns to idle |
 | PHY clock off by ±1000 ppm | All frames correct, smallest margin 124 ns |
-| PHY clock off by ±3000 ppm (beyond any real crystal; recorded, not required) | Margin falls to 12 ns: the single alignment per frame is used up |
+| PHY clock off by ±3000 ppm (beyond any real crystal; recorded, not required) | Fails: the margin falls to 12 ns, below the 100 ns the test requires, because the single alignment per frame is used up |
 | Planted bugs (4): a wrong nibble bit, `TX_EN` two cycles late, no wait for `TX_CLK`, wrong page byte | All caught |
 
 On the golden model (`model/run_tests.sh`): both frames and a random 64-byte frame come out nibble for nibble.
-On the gate-level netlist after place and route (`gl_test`, gds run #85): the same, with worst setup 185 ns and
-worst hold 197 ns (table under "the tests can fail" below).
+On the gate-level netlist after place and route (`gl_test`): the same. The margins measured there, worst setup
+185 ns and worst hold 197 ns, are from gds run #85 on the earlier flow (table under "the tests can fail" below); the
+MII tests pass at gate level in every signoff run since, including the current one ([README](../README.md#signoff-status)).
 
 **How much fits.**
 
@@ -133,8 +134,9 @@ T1 in [formal/README.md](../formal/README.md); the shortest row is one cycle). A
   ([tt-micropython-firmware](https://github.com/TinyTapeout/tt-micropython-firmware), `src/ttboard/demoboard.py`,
   commit `15ba5ce`). This was worked out by reading the code, not by running it on a board. **Untested on
   hardware.**
-- 10BASE-T requires the bit rate within ±0.01%. That depends on the board's crystal, which has not been
-  measured.
+- 10BASE-T requires the bit rate within ±0.01% (±100 ppm). That depends on the board's crystal: the competition FAQ
+  reports +92 ppm measured on one demo board, inside the limit with little margin. We have not measured a board.
+  The FAQ recommends a dedicated oscillator where ±100 ppm matters.
 
 ## Protocol facts used, and their sources
 
@@ -248,7 +250,9 @@ the chip clock, a clock offset of up to ±200 ppm (±100 ppm at each end), rando
 
 A frame passes if there is exactly one pulse and it rises 150 to 175 ns after the true, displaced last edge
 of the SFD. The 25 ns window is the sampling uncertainty of one clock period, so the pulse is **a fixed 6
-clock edges after the edge that first samples the new level**.
+clock edges after the edge that first samples the new level**. That latency of 6 edges is the detector's own: it was
+measured on the design and then fixed in the checker, so the window tests that the latency never varies, not that it
+meets a number from the standard.
 
 **On the chip RTL** (`test_eth_sfd`, 40 frames per point):
 
@@ -324,15 +328,17 @@ front of the pin (see external hardware).
 | Detector | Lock not required | Fires on runt pulses with no frame |
 | Detector | Pulse one cycle late | 40 of 40 pulses outside the window |
 
-Every Ethernet test also fails if any output pin (`uo_out`, `uio_out`, `uio_oe`) shows X or Z once the cores
-run.
+Every Ethernet test also fails if any output pin (`uo_out`, `uio_out`, `uio_oe`) shows X or Z while the test records
+the pins.
 
 **Gate level.** The Ethernet and MII tests are in the default test list, so the Tiny Tapeout `gl_test` job runs
 them on the placed-and-routed netlist. There the detector uses 10 frames per point, the link test 2 pulses and
 the MII tests fewer frames; the two planted-bug tests are skipped because they test the checkers, not the
-netlist. In [gds run #85](https://github.com/215philadphia/tickertape-sram-smoke/actions/runs/43986672541)
-(commit `9470988`) all 21 tests ran: 19 passed, 0 failed, 2 skipped. The netlist gave the same results as the
-RTL:
+netlist. The detailed numbers below are from
+[gds run #85](https://github.com/215philadphia/tickertape-sram-smoke/actions/runs/43986672541) (commit `9470988`, on
+the earlier `ihp-cmos5l` flow), when the suite had 21 tests (19 passed, 2 skipped). In the current signoff run all 29
+tests ran at gate level: 27 passed, 2 skipped, 0 failed ([README](../README.md#signoff-status)). In run #85 the
+netlist gave the same results as the RTL:
 
 | Test on the gate-level netlist | Result |
 |---|---|
@@ -341,7 +347,7 @@ RTL:
 | Frame-start detector | 10/10 correct at every required point up to ±11 ns jitter; ±16 ns 10/10, ±20 ns 6/10 (beyond the limit) |
 | MII: ARP frames | 6/6 correct, worst setup 185 ns, worst hold 197 ns |
 | MII: UDP frame | Correct, IPv4 checksum valid |
-| MII: PHY clock offset | Correct at ±200 and ±1000 ppm; fails at ±3000 ppm, as on RTL |
+| MII: PHY clock offset | Correct at ±200 and ±1000 ppm; fails at ±3000 ppm (margin below 100 ns), as on RTL |
 
 ## The limits of the direct route, quantified
 
@@ -383,9 +389,9 @@ FCS matches `zlib.crc32`. It has no receive path.
 | Version-2 transmit sketch | 501 | 87 | 8 312 um² |
 | Existing chip logic, same method | 3 319 | 559 | 56 184 um² |
 
-The flow's placed standard-cell area for the existing chip is 7.3% of the 1.208 mm² core, about 88 600 um²:
-1.58 times what this synthesis gives, the difference being clock tree, hold and repair buffers. Scaling the
-sketch by the same factor gives **about 13 000 um² placed** (an estimate, not a layout).
+The flow's placed standard-cell area for the existing chip is about 90 700 um² (7.5% of the 1.208 mm² core):
+1.61 times what this synthesis gives, the difference being clock tree, hold and repair buffers. Scaling the
+sketch by the same factor gives **about 13 400 um² placed** (an estimate, not a layout).
 
 The frame buffer dominates. Sizes are from the macro abstracts in IHP-Open-PDK (`sg13g2_sram/lef`):
 
@@ -395,7 +401,7 @@ The frame buffer dominates. Sizes are from the macro abstracts in IHP-Open-PDK (
 | Any frame up to 1518 bytes | 2048 bytes | `RM_IHPSG13_1P_1024x16_c2_bm_bist` | 79 674 um² |
 | Any frame, 8-bit port | 4096 bytes | `RM_IHPSG13_1P_4096x8_c3_bm_bist` | 146 413 um² |
 
-**Fit in 8x4.** The present design uses 14.9% of the core (two 49 488 um² macros and the logic). Adding the
+**Fit in 8x4.** The present design uses 15.7% of the core (two 49 488 um² macros and the logic). Adding the
 2048-byte buffer and the transmit logic is about 93 000 um², which would bring utilization to about 23%. The
 8x4 allocation has room; area is not what stops Ethernet. What it would cost is a third macro to place and
 hook up to power, a new signoff, and pins: the sketch uses the same two line pins as the demonstration.

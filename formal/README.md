@@ -20,7 +20,7 @@ are not part of the synthesized design.
 ## Why these proofs cover every program
 
 The IHP SRAM macros are outside the core. In the proofs their outputs are free inputs, so every property holds
-for **every possible table contents**, that is, for every program, not just the eight we have written and tested.
+for **every possible table contents**, that is, for every program, not just the 25 we have written and tested.
 
 ## What is proved
 
@@ -41,7 +41,7 @@ modes is shown by the cocotb tests instead.
 | T5 | The TX FIFO matches a 3-byte queue model for **every** push/pop sequence: oldest byte first, level 0 to 3, overflow flag set by a push into a full FIFO and by nothing else. A `LOAD` from an empty FIFO returns the byte last loaded (0 after reset or RESTART). |
 | T6 | `SAVE` copies `SR` to `SCR` and sets `RX_VALID` and `VALID`. |
 | T7 | `RX_OVR` is raised by a `SAVE` while `RX_VALID` is still set, and by nothing else. |
-| T8 | RESTART keeps `SCR`, `RX_OVR` and `VALID` (spec v1.1 section 5), and changes `RX_VALID` only through `READ_SCR`. |
+| T8 | RESTART keeps `SCR`, `RX_OVR` and `VALID` ([architecture.md](../docs/architecture.md#host-interface)), and changes `RX_VALID` only through `READ_SCR`. |
 | T9 | `DONE` and `FLAG` stay set until RESTART or reset. |
 
 T1 is stated without a multiplier: the proof counts periods and accumulates `P` once per completed period, so

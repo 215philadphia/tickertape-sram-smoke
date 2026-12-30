@@ -19,7 +19,7 @@ reading of the trade-off, it says so.
 - **Two independent cores bridged by a comparator** on a saved byte against a host-set threshold.
 - **An OCaml compiler** turning protocol descriptions into table words.
 - **The Nano-Tick demo:** one core parses a price feed, the comparator fires, the other core sends a
-  "BUY" order over SPI, with no host in the loop.
+  "BUY" order over SPI, with no host in the decision.
 - **Timing closure at 50 MHz** on the Tiny Tapeout flow.
 
 ## What changed, and why
@@ -144,7 +144,8 @@ and that works today ([test](../test/test_programs.py), `test_compiled_nanotick`
 Why not Ethernet was at first only our reading. It has since been measured ([ethernet.md](ethernet.md)):
 
 - **The clock.** 10BASE-T is Manchester-coded at 10 Mb/s, so edges are 50 ns apart: 2.5 cycles at 50 MHz,
-  which whole rows cannot make. At 40 MHz it is exactly 2 cycles, and the demo board can supply that.
+  which whole rows cannot make. At 40 MHz it is exactly 2 cycles; reading the board firmware, the demo board should
+  be able to make 40 MHz, but that has not been measured.
 - **What then works, on the unchanged chip:** link test pulses exactly 16 ms apart, a Manchester transmitter
   at the true line rate (preamble, SFD and up to 3 bytes), and a detector that marks the start of a frame
   while passing the line through.
@@ -173,4 +174,4 @@ Why not Ethernet was at first only our reading. It has since been measured ([eth
 | Compiler | Monadic combinators, hex output | Applicative data with compile-time checks, JSON output |
 | Verification | Formal (planned), Hardcaml Waveterm (planned) | Formal proofs (SymbiYosys), golden model, references, negative controls, RTL and gate-level tests |
 | Nano-Tick feed | 10BASE-T Ethernet | UART (parts of 10BASE-T demonstrated separately at 40 MHz) |
-| Protocols | UART baseline | UART, SPI controller and target, I2C, half-duplex UART, PS/2, two-core Nano-Tick; 10BASE-T link pulses, Manchester transmit and frame-start detection; Ethernet frames to a PHY chip over MII |
+| Protocols | UART baseline | UART at standard rates; SPI controller in all four modes, and SPI target; I2C controller in fast and standard mode, and I2C target; half-duplex UART; PS/2; JTAG IDCODE reader; SWD read; two-core Nano-Tick; 10BASE-T link pulses, Manchester transmit and frame-start detection; Ethernet frames to a PHY chip over MII |

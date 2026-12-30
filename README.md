@@ -28,7 +28,7 @@ at gate level after place and route):
 | PS/2 receiver | 39 | **A protocol the chip was not designed around**, with parity checked by carrying it in the state number |
 | JTAG IDCODE reader | 39 | **A debug port:** from any TAP state, resets the target's TAP, walks to Shift-DR and reads its 32-bit IDCODE, checked against a TAP model written from IEEE 1149.1 |
 | SWD read | 50 | **One bidirectional wire, turned around by the program:** line reset, any read request the host pushes, ACK checked in the program (WAIT, FAULT or no target raise FLAG), 32 data bits and parity; zero cycles with both ends driving, against an SW-DP model written from ARM ADIv5 |
-| Nano-Tick trader | 4 + 9 | **Two cores, no host:** core 0 receives prices over UART, a comparator fires, core 1 sends an SPI order |
+| Nano-Tick trader | 4 + 9 | **Two cores, no host in the decision:** core 0 receives prices over UART, a comparator fires, core 1 sends an SPI order (the host only refills the order bytes) |
 | Ethernet MAC transmitter (MII) | 20 to 46 + 1 | **A whole valid Ethernet frame** ([study](docs/ethernet.md)): an ARP request or UDP datagram compiled into the table and sent as MII nibbles to a standard PHY chip at 10 Mb/s, 50 MHz clock. Checked against a PHY model in RTL and gate-level simulation; no PHY hardware connected; transmit only |
 | 10BASE-T link pulses | 4 + 2 | **The 10BASE-T line itself, in part**, at a 40 MHz clock: 100 ns pulses exactly 16 ms apart, core 0 timing core 1 through the comparator |
 | 10BASE-T Manchester transmit | 4 + 24 | Preamble, SFD and up to 3 bytes at the true 10 Mb/s, every edge on the 50 ns grid. Not a full frame: the FIFO holds 3 bytes |
@@ -78,7 +78,7 @@ The pinout is in [`info.yaml`](info.yaml).
 
 ## How it works (summary)
 
-- Every table row sets the next state, four output pins, a wait time, a direction field (spec v1.1) and one
+- Every table row sets the next state, four output pins, a wait time, a direction field and one
   datapath operation (hold, shift, load from a 3-byte TX FIFO, save to a scratch register).
 - The next row address is the current state plus two input bits chosen per row. Every row lasts exactly
   P x (1 + wait) clock cycles; the SRAM output is read one cycle ahead, in the last cycle of the current row.
@@ -104,7 +104,7 @@ The pinout is in [`info.yaml`](info.yaml).
 | `tools/` | `sdf_paths.py`: the timing-path tracer used to measure Gate 0's SRAM loop |
 | `macro/` | IHP 256x32 SRAM macro LEF |
 | `librelane_plugin_sram_pdn.py`, `odb_sram_stripes.py` | Macro power hookup for the LibreLane flow |
-| `test/` | cocotb tests: chip features (`test_pfst.py`), every compiled program on the chip (`test_programs.py`) the Ethernet MAC transmitter over MII (`test_mii.py`) and the 10BASE-T programs at 40 MHz (`test_ethernet.py`), with the IHP SRAM simulation models in `test/models` |
+| `test/` | cocotb tests: chip features (`test_pfst.py`), every compiled program on the chip (`test_programs.py`), the Ethernet MAC transmitter over MII (`test_mii.py`) and the 10BASE-T programs at 40 MHz (`test_ethernet.py`), with the IHP SRAM simulation models in `test/models` |
 | `study/` | Version-2 Ethernet transmit sketch for an area estimate. A study, not part of the chip |
 | `model/` | OCaml golden model and PFST compiler, see [`model/README.md`](model/README.md) |
 | `host/` | Demo-board host software (MicroPython): loader, examples and simulation tests, see [`host/README.md`](host/README.md) |
@@ -119,7 +119,7 @@ RTL testbench (needs Icarus Verilog 12 and cocotb 2.0.1):
 cd test && make -B
 ```
 
-29/29 pass (about 7 minutes). `test_pfst.py` covers the chip's features: registers, table write/read through the SRAM macro,
+29/29 pass (about 8 minutes). `test_pfst.py` covers the chip's features: registers, table write/read through the SRAM macro,
 a UART transmitter, UOMAP pass-through and PINMODE 3 row-controlled pins. `test_programs.py` runs every
 program the OCaml compiler produces on the chip and decodes the pins: UART TX, UART RX at ±1% baud error,
 SPI TX, I2C write against a reactive target, the two-core Nano-Tick trader, half-duplex UART on one wire,
@@ -152,47 +152,59 @@ program; the whole suite takes about a minute.
 
 ## Signoff status
 
-From [gds run #102](https://github.com/215philadphia/tickertape-sram-smoke/actions/runs/48999160952) on commit
-`a9e25b4`, the first run on Tiny Tapeout's `ttihp27a` release (LibreLane 3.1.0rc1); reports are on the
-`results-a9e25b4-49002395966` branch published by the collector. The RTL is unchanged from the earlier signoff runs.
-Later commits change only documentation, programs and tests, not the RTL or the flow configuration.
+From [gds run #132](https://github.com/215philadphia/tickertape-sram-smoke/actions/runs/52662518572) on `main`,
+commit `95a33f6`, built by Tiny Tapeout's `tt-gds-action@ttihp27a` (LibreLane 3.1.0); reports are on the
+`results-95a33f6-52669115582` branch published by the collector. That commit is the last one to change the RTL tests, the
+flow inputs or the flow configuration; later commits change only documentation.
 
 | Check | Result |
 |---|---|
 | `gds` job | Pass. Die 1724.16 x 710.64 um (8x4), core area 1.208 mm², utilization 15.7% (standard cells 8.2%) |
-| Setup | Met at every corner. Worst slack 9.58 ns (register to register), which bounds the `A_DOUT -> A_ADDR` loop |
+| Setup | Met at every corner. Worst slack 9.59 ns (register to register), which bounds the `A_DOUT -> A_ADDR` loop |
 | Hold | Met. Worst slack 0.088 ns |
 | KLayout DRC | Clean (precheck: SG13CMOS5L DRC, pin labels, zero area) |
 | LVS | Clean (0 errors) |
 | Antenna, routing DRC | 0, 0 |
 | IR drop | The IR-drop step runs without errors: worst drop 0.16 mV at 2.6 mW total power (typical corner) |
 | `precheck` job | Pass |
-| `gl_test` job | Pass: 29 tests, 27 passed, 2 skipped (the two planted-bug tests check the checkers, not the netlist), 0 failed. Counted on [run #116](https://github.com/215philadphia/tickertape-sram-smoke/actions/runs/49027719391), the same layout with every test since added; run #102 ran the 21 tests that existed then |
+| `gl_test` job | Pass: 29 tests, 27 passed, 2 skipped (the two planted-bug tests check the checkers, not the netlist), 0 failed |
+
+**The toolchain behind `ttihp27a` changed in December.** Tiny Tapeout moved the `ttihp27a` tag of its action
+(from commit `715292c` to `cb8b422`). On 12 December it ran LibreLane 3.1.0rc1
+([run #121](https://github.com/215philadphia/tickertape-sram-smoke/actions/runs/49037413240), commit `b6c9992`); by
+30 December it ran LibreLane 3.1.0, with a newer tt-support-tools and a few changed defaults. With no change to the RTL
+or the flow configuration, setup slack moved from 9.58 to 9.59 ns, hold from 0.0880 to 0.0881 ns, the standard-cell
+count from 6408 to 6411 and the max-fanout warnings from 5 to 6; DRC, LVS, antenna and IR drop are unchanged. Two
+runs that change no flow input (runs #127 and #128) give exactly the numbers above, metric for metric.
 
 **Why the SRAM LEF the flow uses has 32 fewer obstructions.** The IHP LEF for
 `RM_IHPSG13_1P_256x32_c2_bm_bist` declares, in every supply column, a Metal4 obstruction at y = 39.085 to
 45.205 um, between the `VDD!` segment (ending at 38.825) and the `VDDARRAY!` segment (starting at 45.465). Our power
 stripes run over each supply column and so cross that band. From LibreLane 3.1.0.dev6, the IR-drop step checks power
-shapes against macro obstructions, reported each crossing as a short (`PSM-0043`) and failed the flow
-([run #101](https://github.com/215philadphia/tickertape-sram-smoke/actions/runs/48981694337)). We measured the
+shapes against macro obstructions, reports each crossing as a short (`PSM-0043`) and fails the flow
+([run #100](https://github.com/215philadphia/tickertape-sram-smoke/actions/runs/48981694337)). We measured the
 macro's GDS (IHP-Open-PDK `e73adb4`; the CMOS5L SRAM directory links to the SG13G2 one): **0 um² of Metal4 in all 32
 of those rectangles.** At the column the flow flagged, the GDS has `VDD!` metal up to 38.825 um and nothing until
 `VDDARRAY!` at 45.465 um. So the obstruction stands in for empty space, and the flow now reads a copy of the LEF
 without exactly those 32 rectangles (`src/RM_IHPSG13_1P_256x32_c2_bm_bist_flow.lef`, written by
-[`tools/trim_sram_lef.py`](tools/trim_sram_lef.py), which refuses to run if it does not find exactly 32). Pins, size and
-every other obstruction are unchanged, and precheck, DRC and LVS run on the real GDS. The stripe crossing connects
-`VDD!` to `VDDARRAY!`, which are both `VPWR` in this design. The approach follows
+[`tools/trim_sram_lef.py`](tools/trim_sram_lef.py), which refuses to run if it does not find exactly 32, and which
+writes a notice into the file saying it was modified from IHP's). Pins, size and every other obstruction are unchanged,
+and precheck, DRC and LVS run on the real GDS. The stripe crossing connects `VDD!` to `VDDARRAY!`, which are both
+`VPWR` in this design. The approach follows
 [kdp1965/ihp-um-janestreet-prism](https://github.com/kdp1965/ihp-um-janestreet-prism) (Apache-2.0), which met the
-same check.
+same check. The first run built this way was
+[run #102](https://github.com/215philadphia/tickertape-sram-smoke/actions/runs/48999160952) (commit `a9e25b4`, on
+the pull-request branch).
 
 Accepted results:
 
-- **Electrical rule violations** in post-route STA: 0 max-capacitance, 8 max-slew and 5 max-fanout. The slew
-  violators are SRAM control and write-data inputs (`A_MEN`, `A_WEN`, `A_DIN[2]`, `A_DIN[3]`), worst `sram1/A_MEN` at
-  0.968 ns against 0.595 ns at the slow corner; the fanout violators are the clock root buffer
-  `clkbuf_0_clk_regs` (16 against 8) and four logic buffers at 9 against 8. They do not fail the flow and timing is met with margin; clearing them is
-  optional under the competition's signoff rule. On the earlier `ihp-cmos5l` flow (run #94) the same RTL gave 0/1/1;
-  the change of release and the LEF change happened together, so which one moved these numbers is not known.
+- **Electrical rule violations** in post-route STA: 0 max-capacitance, 8 max-slew and 6 max-fanout. The slew
+  violators are SRAM control and write-data inputs (`A_MEN`, `A_WEN`, `A_DIN[2]`, `A_DIN[3]`), worst `sram1/A_WEN` at
+  1.035 ns against 0.595 ns at the slow corner; the fanout violators are the clock root buffer
+  `clkbuf_0_clk_regs` (16 against 8) and logic buffers at 9 against 8. They do not fail the flow and timing is met
+  with margin; clearing them is optional under the competition's signoff rule. On the earlier `ihp-cmos5l` flow
+  (run #94) the same RTL gave 0/1/1; the change of release and the LEF change happened together, so which one moved
+  these numbers is not known.
 - `PSM-0069` power-grid errors are still reported once per supply net by the power-grid generator itself: it checks
   connectivity before our `ExtendPowerStripes` step joins the SRAM columns to the tile stripes. The later IR-drop step,
   which sees the finished grid, reports none.
@@ -231,9 +243,13 @@ concept became the built design.
 
 **Design, implementation, development and engineering:** Jonathan Clark.
 
-Macro integration (PDN plugin, `odb_sram_stripes.py`, `pdn_cfg.tcl`, config keys)
-is adapted from [WilliamZhang20/protocol-emulator](https://github.com/WilliamZhang20/protocol-emulator)
+Macro integration comes from [WilliamZhang20/protocol-emulator](https://github.com/WilliamZhang20/protocol-emulator)
 (Apache-2.0), which passed full TT cmos5l precheck with `RM_IHPSG13_1P_1024x8_c2_bm_bist`
-([tt-support-tools PR #187](https://github.com/TinyTapeout/tt-support-tools/pull/187)).
-That work in turn builds on [kdp1965/ihp-um-janestreet-prism](https://github.com/kdp1965/ihp-um-janestreet-prism).
-SRAM models in `test/models` are from IHP-Open-PDK (Apache-2.0).
+([tt-support-tools PR #187](https://github.com/TinyTapeout/tt-support-tools/pull/187)): the PDN plugin
+(`librelane_plugin_sram_pdn.py`) and `src/pdn_cfg.tcl` are used unmodified, `odb_sram_stripes.py` is adapted to the
+256x32 macro, and the `src/config.json` macro and power keys follow the same approach. That work in turn builds on
+[kdp1965/ihp-um-janestreet-prism](https://github.com/kdp1965/ihp-um-janestreet-prism).
+
+From IHP-Open-PDK (Apache-2.0): the SRAM simulation models in `test/models`, the macro LEF in `macro/` (unmodified),
+and `src/RM_IHPSG13_1P_256x32_c2_bm_bist_flow.lef`, a copy modified by `tools/trim_sram_lef.py` (it says so in the
+file). `src/RM_IHPSG13_1P_256x32_c2_bm_bist.v` is a black-box stub whose port list matches IHP's model.
