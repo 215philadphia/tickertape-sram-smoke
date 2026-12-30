@@ -1,5 +1,6 @@
 """UART RX: the RP plays a UART source on a uio pin; core c (uart_rx_dsl) receives bytes, the host reads each with
-READ_SCR. This is the only example that exercises READ_SCR and the RX_VALID / RX_OVR status bits.
+READ_SCR. It also returns the final STATUS, so a caller can check RX_OVR (ps2_rx and spi_target use READ_SCR and
+RX_VALID too).
 
 Board: needs no wiring (the RP drives the line itself). Chip clock 1 MHz, P = 1 gives 40 cycles per bit = 25 kbaud,
 slow enough for MicroPython to drive the line; the program tolerates +-1% baud error in simulation.

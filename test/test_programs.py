@@ -147,7 +147,7 @@ async def test_compiled_uart_rx(dut):
 
 @cocotb.test()
 async def test_compiled_spi_tx(dut):
-    """spi_tx_dsl (4 states) on core 0, P=4: mode 0 frames (CS, SCK, MOSI on uio[2:0])."""
+    """spi_tx_dsl (5 states) on core 0, P=4: mode 0 frames (CS, SCK, MOSI on uio[2:0])."""
     h = await start(dut)
     await load(h, 0, "spi_tx_dsl", p=4, out_init=0b100, pinmode=0b010101)
     mon = SpiMonitor(dut, cs=2, sck=1, mosi=0)
@@ -237,8 +237,9 @@ async def test_compiled_i2c_write(dut):
 
 @cocotb.test()
 async def test_compiled_nanotick(dut):
-    """Both cores, no host in the loop: core 0 receives prices over UART (uart_rx_dsl), the comparator
-    flags SCR < THRESH, and core 1 (nt_trader_dsl) sends one 3-byte SPI order per downward crossing."""
+    """Both cores, no host in the decision: core 0 receives prices over UART (uart_rx_dsl), the comparator
+    flags SCR < THRESH, and core 1 (nt_trader_dsl) sends one 3-byte SPI order per downward crossing. The host
+    only refills the 3 order bytes after each order; it takes no part in deciding when to send."""
     h = await start(dut)
     await load(h, 0, "uart_rx_dsl", p=1, out_init=0, pinmode=0, inmap01=0x10 | (UIO | 0))
     await load(h, 1, "nt_trader_dsl", p=2, out_init=0b100, pinmode=0b010101)
@@ -801,9 +802,13 @@ def i2c_timing_errors(trace, mode, ns_per_cycle=20):
 @cocotb.test()
 async def test_compiled_i2c_speeds(dut):
     """i2c_wr_dsl at P=1 (fast mode, 400 kHz) and i2c_wr_std_dsl at P=4 (standard mode, 100 kHz): each
-    writes 3 bytes to a target and the bus trace is checked against that mode's timing minimums from
-    the I2C specification (UM10204), measured in ns. The fast-mode program run at P=4 must fail the
-    standard-mode check (its START hold is too short), so the check is not vacuous."""
+    writes an address and 2 data bytes to a target and the bus trace is checked against that mode's timing
+    minimums from the I2C specification (UM10204), measured in ns: t_LOW, t_HIGH, SCL period, t_HD;STA,
+    t_SU;STO and t_SU;DAT, and SDA changing only while SCL is low outside START and STOP. Not checked here:
+    t_BUF (each program makes one transaction and stops in DONE, so the gap to the next START is set by the
+    host, not the table), t_SU;STA (no repeated START) and t_HD;DAT (0 ns minimum). The fast-mode program
+    run at P=4 must fail the standard-mode check (its START hold and STOP setup are too short), so the
+    check is not vacuous."""
     h = await start(dut)
     tgt = I2cTarget(dut, 0x50)
     trace = []
@@ -842,7 +847,7 @@ async def test_compiled_i2c_speeds(dut):
 
 @cocotb.test()
 async def test_concurrent_protocols(dut):
-    """Two unrelated protocols at once, no host in either data path: core 0 runs an SPI controller in
+    """Two unrelated protocols at once (the host pushes the SPI bytes and reads each UART byte): core 0 runs an SPI controller in
     mode 3 (CS, SCK, MOSI on uio[2:0]) while core 1 receives UART at 115200 baud on uio[4]. Each is
     decoded independently and must be unaffected by the other."""
     h = await start(dut)

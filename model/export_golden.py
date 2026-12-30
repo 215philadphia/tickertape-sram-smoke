@@ -1,4 +1,7 @@
-"""Export tables + ground-truth traces for the OCaml golden model to cross-check
+"""NOT RUNNABLE FROM THIS REPOSITORY: it imports the earlier Python model (encode.py, programs.py, i2c.py,
+nanotick.py), which is not included. Kept as the record of how model/*.vec were produced.
+
+Export tables + ground-truth traces for the OCaml golden model to cross-check
 against. Reuses encode.py's EncodedCore, which is already validated in lock-step
 against pfst.Core (latch_check.py, ~33M cycles)."""
 import random

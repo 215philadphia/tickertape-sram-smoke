@@ -1,8 +1,8 @@
 (* PFST golden model: core execution engine.
-   Independent implementation of spec v0.3 sections 2-5, executing a table
-   that was compiled elsewhere (by encode.py today; by the OCaml compiler in
-   step 7). This is the reference the RTL must match, not a program compiler:
-   it takes an already-built table as input. *)
+   Independent implementation of the core described in docs/architecture.md,
+   executing a table compiled elsewhere (by model/compiler.ml, or taken from a
+   Python reference vector). This is the reference the RTL must match, not a
+   program compiler: it takes an already-built table as input. *)
 
 type op = Hold | Shift | Load | Save
 
@@ -10,7 +10,7 @@ let op_of_int = function
   | 0 -> Hold | 1 -> Shift | 2 -> Load | 3 -> Save
   | n -> invalid_arg (Printf.sprintf "op_of_int %d" n)
 
-(* Slot sources, hardware-fixed (spec v0.3 section 5). *)
+(* Slot sources, hardware-fixed (docs/architecture.md, next-row address). *)
 type src = In0 | In1 | TxFull | In2 | CntZero | Obit | Cmp | In3
 
 let slot_a = [| In0; In1; TxFull; In2 |]
@@ -51,16 +51,15 @@ let create ~table ~p ~msb_first ~reset_sel =
    including the RX side: an earlier version left `rx_bytes` and `scr`
    untouched, so every caller that reused one `t` across transactions had
    to clear `rx_bytes` by hand afterward (one caller did; nothing enforced
-   that the next one would). `scr` is included for the same reason, even
-   though no caller currently depends on it: the function's name should
-   mean what it says. Synchronizer state (`sync`/`sync2`) is deliberately
+   that the next one would). `scr` is deliberately NOT cleared: the RTL
+   keeps SCR across RESTART (only reset clears it). Synchronizer state (`sync`/`sync2`) is deliberately
    left alone — those track actual external pin levels, which a soft
    core restart has no business resetting. *)
 let restart c =
   c.st <- 0; c.timer <- 0;
   c.sel_a <- fst c.reset_sel; c.sel_b <- snd c.reset_sel;
   c.sr <- 0; c.obit <- 0; c.cnt <- 0; c.dir <- 0;
-  (* Spec v1.1 section 5 and the RTL: RESTART does NOT clear SCR (nor RX_VALID / RX_OVR / VALID,
+  (* As in the RTL (src/pfst_core_sram.v): RESTART does NOT clear SCR (nor RX_VALID / RX_OVR / VALID,
      which this model does not represent); only reset does. rx_bytes is not chip state: it is
      this model's log of SAVEd bytes, cleared here so a reused core starts a fresh transaction. *)
   (* RESTART also empties the TX FIFO and, as in the RTL (src/pfst_core_sram.v), zeroes its data
@@ -124,7 +123,7 @@ let step c ~raw_in ~cmp =
     c.out <- (out land (lnot 1)) lor obit_pin;
     c.dir <- dir;
     c.st <- nxt; c.sel_a <- sel_a'; c.sel_b <- sel_b';
-    c.timer <- c.p * (1 + wait) - 1;
+    c.timer <- (if c.p = 0 then 256 else c.p) * (1 + wait) - 1;   (* P = 0 means 256, as in the RTL *)
     c.out
   end
 

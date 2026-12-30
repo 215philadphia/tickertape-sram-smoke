@@ -17,7 +17,7 @@ Effects (first element is the kind):
   (UI_LOW, value)                    drive ui_in[2:0] (extra protocol inputs, e.g. an SPI master for the chip's
                                      SPI target); the host port bits ui_in[6:4] are left alone
 
-The chip's host port (spec section 6): mode 0, MSB first, ui_in[4] SCK, ui_in[5] MOSI, ui_in[6] CS_n, MISO on
+The chip's host port (docs/architecture.md, "Host interface"): mode 0, MSB first, ui_in[4] SCK, ui_in[5] MOSI, ui_in[6] CS_n, MISO on
 uo_out[7]. It samples MOSI at SCK rising edges and drives MISO at SCK falling edges, so MISO is read just before
 the next rising edge. A response byte arrives during the byte AFTER the one that asked for it, so the first two
 bytes of a frame (command, address) carry no response.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run the formal proofs. Needs yosys, SymbiYosys (sby) and the cvc5 SMT solver (z3 and the old distro boolector are too slow/broken on the multipliers).
+# Run the formal proofs. Needs yosys, SymbiYosys (sby) and the cvc5 SMT solver (z3 is too slow on the timer's arithmetic and the distro's boolector cannot read the models).
 #   formal/run.sh            all proofs
 #   formal/run.sh core       the core only
 #   formal/run.sh chip       the chip level only

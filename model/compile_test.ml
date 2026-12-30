@@ -29,7 +29,7 @@ let test_uart_tx () =
       if worst > 0.01 then failwith (Printf.sprintf "edge error %.2f cyc" worst))
 
 let test_uart_rx () =
-  check "DSL UART RX: compiles, decodes correctly (0/+-1%% baud error)" (fun () ->
+  check "DSL UART RX: compiles, decodes correctly (0/+-1% baud error)" (fun () ->
       let bytes = [0x00; 0xFF; 0x55; 0xAA; 0x81; 0x42; 0x13; 0x96] in
       let c = Compiler.compile (Dsl_programs.uart_rx_dsl ()) in
       if c.num_states <> 4 then failwith (Printf.sprintf "expected 4 states, got %d" c.num_states);
@@ -89,7 +89,7 @@ let test_nanotick_dsl () =
       let prog = Dsl_programs.nt_trader_dsl () in
       let c = Compiler.compile prog in
       if c.num_states <> 9 then failwith (Printf.sprintf "expected 9 states, got %d" c.num_states);
-      let rx = Refs.load "nt_rx.vec" in     (* reuse the already-imported RX table from step 4 *)
+      let rx = Refs.load "nt_rx.vec" in     (* reuse the Python-exported UART RX table *)
       for seed = 0 to 4 do
         let rng = Random.State.make [| seed |] in
         let prices = Nanotick_env.price_stream ~rng 40 in
@@ -350,6 +350,12 @@ let () =
   expect_error "three inputs, no slot fits" Dsl_programs.bad_too_many_inputs "at most 2";
   expect_error "dir field out of range" Dsl_programs.bad_dir_range "dir 16";
   expect_error "65 states (chip holds 64)" Dsl_programs.bad_too_many_states "64";
+  expect_error "duplicate state name" Dsl_programs.bad_duplicate_state "duplicate";
+  expect_error "start state not declared" Dsl_programs.bad_undeclared_start "start state";
+  expect_error "two inputs that need the same slot" Dsl_programs.bad_same_slot "one slot each";
+  expect_error "out field out of range" Dsl_programs.bad_out_range "out 16";
+  expect_error "osel field out of range" Dsl_programs.bad_osel_range "osel";
+  expect_error "terminal that is not a state" Dsl_programs.bad_undeclared_terminal "terminal DONE";
   expect_error "real trap beside a legitimate declared terminal"
     Dsl_programs.bad_trap_beside_real_terminal "TRAP";
   check "terminals mechanism trusts an explicit (bad) declaration"
