@@ -34,12 +34,18 @@ next state's name. Input signals: `In0`..`In3`, `TxFull`, `CntZero`, `Obit`, `Cm
 
 Before emitting anything, `compile` rejects:
 
-- duplicate, undeclared or unreachable states
+- duplicate, undeclared or unreachable states, an undeclared start state, and a declared terminal that is not a state
 - **deadlock traps**: a reachable state from which neither the start state nor a declared terminal can be
   reached (terminals are sinks the host recovers with RESTART, such as an I2C `DONE` state)
 - states reading more than two inputs, or two inputs that cannot go in different slots
 - `wait`, `out`, `osel` or `dir` out of range
 - more than 64 states (the chip's state field is 6 bits)
+
+Each check has a program that must be rejected for that reason (below). The reachability and deadlock checks are
+**structural**: they walk the state graph with every input a state reads treated as free, including the internal
+flags (`CNT_ZERO`, `OBIT`, `TX_FULL`) whose values the program itself determines. A state that waits for a flag
+that can no longer change, for example `CNT_ZERO` after a `LOAD` with no `SHIFT` in the loop, passes the compiler;
+such a bug is found by running the program, on the golden model or the chip.
 
 It then numbers the states (start state = 0), places each state's inputs in slot A or B, and fills all
 four rows of every state. Rows for a slot the state does not read are duplicated, not left empty, because
@@ -48,8 +54,11 @@ inputs.
 
 ## Example programs
 
-All are in [`model/dsl_programs.ml`](../model/dsl_programs.ml), compiled and checked by
-[`model/compile_test.ml`](../model/compile_test.ml).
+All are in [`model/dsl_programs.ml`](../model/dsl_programs.ml). Every one is compiled by `model/run_tests.sh` and
+run on the chip RTL ([verification.md](verification.md#every-compiled-program-on-the-chip)).
+[`model/compile_test.ml`](../model/compile_test.ml) also runs many of them on the golden model with an
+independent decoder; the I2C target, JTAG, SWD, the standard-rate UART and I2C variants, SPI modes 1 to 3 and
+`mii_txen_dsl` are tested on the RTL only.
 
 | Program | States | What it does |
 |---|---|---|
@@ -111,8 +120,8 @@ row lasts one cycle, so the engine follows the device's clock edge by edge at an
 generated state `B0_O` (bit 0 with odd parity) can never be reached, and the compiler rejects unreachable
 states, so the generator leaves it out: the program has 39 of the chip's 64 states.
 
-The test file also holds programs that must be rejected (unreachable state, deadlock traps, out-of-range
-fields, too many states or inputs). They prove the static checks work.
+`model/dsl_programs.ml` also holds programs that must be rejected, one for each static check above, and
+`model/compile_test.ml` requires each to be rejected for the right reason. They prove the static checks work.
 
 ## Building and exporting
 

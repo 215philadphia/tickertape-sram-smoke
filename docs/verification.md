@@ -31,7 +31,8 @@ protocol specs, not from either model:
 - **SPI:** a mode 0 decoder.
 - **I2C:** a reactive open-drain target (it ACKs, can stretch the clock and can be slow) and a fast-mode
   timing checker that flags any setup, hold or bus-free violation.
-- **Nano-Tick:** a randomized price stream, the comparator's `VALID` and `CMP` behaviour from the spec,
+- **Nano-Tick:** a randomized price stream, the comparator's `VALID` and `CMP` behaviour from
+  [architecture.md](architecture.md#linking-the-cores-the-comparator),
   and an SPI decode of the orders, compared with the trades the stream should cause.
 
 ## 3. Compiler: correct by construction where possible
