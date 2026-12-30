@@ -154,7 +154,7 @@ program; the whole suite takes about a minute.
 
 From [gds run #132](https://github.com/215philadphia/tickertape-sram-smoke/actions/runs/52662518572) on `main`,
 commit `95a33f6`, built by Tiny Tapeout's `tt-gds-action@ttihp27a` (LibreLane 3.1.0); reports are on the
-`@@RESBRANCH@@` branch published by the collector. That commit is the last one to change the RTL tests, the
+`results-95a33f6-52669115582` branch published by the collector. That commit is the last one to change the RTL tests, the
 flow inputs or the flow configuration; later commits change only documentation.
 
 | Check | Result |
