@@ -1,0 +1,208 @@
+Original log: docs/3_Build docs.txt
+2026-12-30T03:45:54.3344104Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-30T03:45:57.5214494Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-30T03:46:04.6865362Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-30T03:46:05.2732766Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-30T03:46:17.9814599Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-30T03:46:18.6561345Z 2026-12-30 03:46:18,655 - font_manager - INFO     - Failed to extract font properties from /usr/share/fonts/truetype/noto/NotoColorEmoji.ttf: Can not load face (unknown file format; error code 0x2)
+--- LAST 200 LINES ---
+2026-12-30T03:45:59.9773146Z Installing collected packages: webencodings, pyserial, klayout, distlib, chevron, urllib3, tinycss2, smmap, six, pyyaml, pyparsing, pygments, pycparser, pluggy, platformdirs, pillow, packaging, numpy, nodeenv, mistune, kiwisolver, iniconfig, importlib-resources, idna, identify, fonttools, filelock, defusedxml, cycler, configupdater, click, charset-normalizer, cfgv, certifi, wasmtime, virtualenv, requests, python-frontmatter, python-dateutil, pytest, mpremote, gitdb, gdstk, cssselect2, contourpy, cffi, yowasp-runtime, pre-commit, matplotlib, gitpython, cairocffi, yowasp-yosys, cairosvg
+2026-12-30T03:46:04.5565815Z 
+2026-12-30T03:46:04.5582561Z Successfully installed cairocffi-1.7.1 cairosvg-2.8.2 certifi-2025.8.3 cffi-1.17.1 cfgv-3.4.0 charset-normalizer-3.4.2 chevron-0.14.0 click-8.2.1 configupdater-3.2 contourpy-1.3.3 cssselect2-0.8.0 cycler-0.12.1 defusedxml-0.7.1 distlib-0.4.0 filelock-3.18.0 fonttools-4.60.1 gdstk-0.9.60 gitdb-4.0.12 gitpython-3.1.45 identify-2.6.12 idna-3.10 importlib-resources-6.5.2 iniconfig-2.1.0 kiwisolver-1.4.9 klayout-0.29.12 matplotlib-3.10.6 mistune-3.1.3 mpremote-1.27.0 nodeenv-1.9.1 numpy-1.26.4 packaging-25.0 pillow-11.3.0 platformdirs-4.3.8 pluggy-1.6.0 pre-commit-4.2.0 pycparser-2.22 pygments-2.19.2 pyparsing-3.2.5 pyserial-3.5 pytest-8.4.2 python-dateutil-2.9.0.post0 python-frontmatter-1.1.0 pyyaml-6.0.2 requests-2.32.4 six-1.17.0 smmap-5.0.2 tinycss2-1.4.0 urllib3-2.5.0 virtualenv-20.33.1 wasmtime-35.0.0 webencodings-0.5.1 yowasp-runtime-1.78 yowasp-yosys-0.55.0.0.post944
+2026-12-30T03:46:04.5589249Z 
+2026-12-30T03:46:04.5589659Z [notice] A new release of pip is available: 26.3 -> 26.3.1
+2026-12-30T03:46:04.5589929Z [notice] To update, run: pip install --upgrade pip
+2026-12-30T03:46:04.6780504Z ##[end-action id=__TinyTapeout_tt-gds-action.__run_2;outcome=success;conclusion=success;duration_ms=7163]
+2026-12-30T03:46:04.6798096Z ##[start-action display=Check info.yaml and docs/info.md;id=__TinyTapeout_tt-gds-action.__run_3]
+2026-12-30T03:46:04.6828434Z ##[group]Run ./tt/tt_tool.py --check-docs | tee -a ${GITHUB_STEP_SUMMARY}
+2026-12-30T03:46:04.6828747Z [36;1m./tt/tt_tool.py --check-docs | tee -a ${GITHUB_STEP_SUMMARY}[0m
+2026-12-30T03:46:04.6865362Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-30T03:46:04.6865574Z env:
+2026-12-30T03:46:04.6865742Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-30T03:46:04.6865994Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-30T03:46:04.6866243Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-30T03:46:04.6866474Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-30T03:46:04.6866704Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-30T03:46:04.6866934Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-30T03:46:04.6867130Z ##[endgroup]
+2026-12-30T03:46:05.2056013Z Documentation check passed successfully.
+2026-12-30T03:46:05.2649082Z ##[end-action id=__TinyTapeout_tt-gds-action.__run_3;outcome=success;conclusion=success;duration_ms=585]
+2026-12-30T03:46:05.2666788Z ##[start-action display=Install Pandoc;id=__TinyTapeout_tt-gds-action.__run_4]
+2026-12-30T03:46:05.2697543Z ##[group]Run sudo apt-get update -y
+2026-12-30T03:46:05.2697764Z [36;1msudo apt-get update -y[0m
+2026-12-30T03:46:05.2697930Z [36;1msudo apt-get install -y pandoc[0m
+2026-12-30T03:46:05.2732766Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-30T03:46:05.2732964Z env:
+2026-12-30T03:46:05.2733130Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-30T03:46:05.2733381Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-30T03:46:05.2733630Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-30T03:46:05.2733856Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-30T03:46:05.2734086Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-30T03:46:05.2734317Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-30T03:46:05.2734512Z ##[endgroup]
+2026-12-30T03:46:05.3258528Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+2026-12-30T03:46:05.3650116Z Hit:2 http://azure.archive.ubuntu.com/ubuntu noble InRelease
+2026-12-30T03:46:05.3708011Z Get:3 http://azure.archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+2026-12-30T03:46:05.3738085Z Get:6 https://packages.microsoft.com/ubuntu/24.04/prod noble InRelease [3600 B]
+2026-12-30T03:46:05.3745120Z Get:4 http://azure.archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+2026-12-30T03:46:05.3783391Z Get:5 http://azure.archive.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+2026-12-30T03:46:05.4589122Z Get:7 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1597 kB]
+2026-12-30T03:46:05.4715654Z Get:8 http://azure.archive.ubuntu.com/ubuntu noble-updates/main Translation-en [336 kB]
+2026-12-30T03:46:05.4761607Z Get:9 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [1761 kB]
+2026-12-30T03:46:05.4818291Z Get:10 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe Translation-en [365 kB]
+2026-12-30T03:46:05.4828369Z Get:11 http://azure.archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [2153 kB]
+2026-12-30T03:46:05.4921229Z Get:12 http://azure.archive.ubuntu.com/ubuntu noble-updates/restricted Translation-en [488 kB]
+2026-12-30T03:46:05.4937750Z Get:13 http://azure.archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [50.9 kB]
+2026-12-30T03:46:05.4953187Z Get:14 http://azure.archive.ubuntu.com/ubuntu noble-updates/multiverse Translation-en [15.2 kB]
+2026-12-30T03:46:05.5074704Z Get:15 https://packages.microsoft.com/ubuntu/24.04/prod noble/main amd64 Packages [1026 kB]
+2026-12-30T03:46:05.5155535Z Get:16 https://packages.microsoft.com/ubuntu/24.04/prod noble/main armhf Packages [12.7 kB]
+2026-12-30T03:46:05.5171906Z Get:17 https://packages.microsoft.com/ubuntu/24.04/prod noble/main arm64 Packages [948 kB]
+2026-12-30T03:46:05.5453476Z Get:18 http://azure.archive.ubuntu.com/ubuntu noble-backports/main amd64 Packages [64.9 kB]
+2026-12-30T03:46:05.5468038Z Get:19 http://azure.archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [34.8 kB]
+2026-12-30T03:46:05.6352137Z Get:20 http://azure.archive.ubuntu.com/ubuntu noble-security/main amd64 Packages [1319 kB]
+2026-12-30T03:46:05.6399141Z Get:21 http://azure.archive.ubuntu.com/ubuntu noble-security/main Translation-en [262 kB]
+2026-12-30T03:46:05.6423237Z Get:22 http://azure.archive.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1297 kB]
+2026-12-30T03:46:05.6465535Z Get:23 http://azure.archive.ubuntu.com/ubuntu noble-security/universe Translation-en [276 kB]
+2026-12-30T03:46:05.6487040Z Get:24 http://azure.archive.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [1983 kB]
+2026-12-30T03:46:05.6553478Z Get:25 http://azure.archive.ubuntu.com/ubuntu noble-security/restricted Translation-en [453 kB]
+2026-12-30T03:46:05.6577112Z Get:26 http://azure.archive.ubuntu.com/ubuntu noble-security/multiverse amd64 Packages [54.3 kB]
+2026-12-30T03:46:05.6589090Z Get:27 http://azure.archive.ubuntu.com/ubuntu noble-security/multiverse Translation-en [13.5 kB]
+2026-12-30T03:46:09.1465227Z Fetched 14.9 MB in 1s (13.4 MB/s)
+2026-12-30T03:46:10.1378443Z Reading package lists...
+2026-12-30T03:46:10.1713675Z Reading package lists...
+2026-12-30T03:46:10.4070766Z Building dependency tree...
+2026-12-30T03:46:10.4076375Z Reading state information...
+2026-12-30T03:46:10.5200332Z The following additional packages will be installed:
+2026-12-30T03:46:10.5200680Z   pandoc-data
+2026-12-30T03:46:10.5203488Z Suggested packages:
+2026-12-30T03:46:10.5203772Z   texlive-latex-recommended texlive-xetex texlive-luatex pandoc-citeproc
+2026-12-30T03:46:10.5204103Z   texlive-latex-extra context wkhtmltopdf librsvg2-bin groff ghc nodejs python
+2026-12-30T03:46:10.5345128Z   r-base-core libjs-mathjax libjs-katex citation-style-language-styles
+2026-12-30T03:46:10.5345579Z The following NEW packages will be installed:
+2026-12-30T03:46:10.5345814Z   pandoc pandoc-data
+2026-12-30T03:46:10.5512053Z 0 upgraded, 2 newly installed, 0 to remove and 257 not upgraded.
+2026-12-30T03:46:10.5512325Z Need to get 26.9 MB of archives.
+2026-12-30T03:46:10.5512596Z After this operation, 200 MB of additional disk space will be used.
+2026-12-30T03:46:10.5512848Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+2026-12-30T03:46:10.5884762Z Get:2 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 pandoc-data all 3.1.3-1 [92.4 kB]
+2026-12-30T03:46:10.5916826Z Get:3 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 pandoc amd64 3.1.3+ds-2 [26.9 MB]
+2026-12-30T03:46:11.3785354Z Fetched 26.9 MB in 1s (43.5 MB/s)
+2026-12-30T03:46:11.3949994Z Selecting previously unselected package pandoc-data.
+2026-12-30T03:46:11.4141005Z (Reading database ... 
+2026-12-30T03:46:11.4141407Z (Reading database ... 5%
+2026-12-30T03:46:11.4141808Z (Reading database ... 10%
+2026-12-30T03:46:11.4142172Z (Reading database ... 15%
+2026-12-30T03:46:11.4142364Z (Reading database ... 20%
+2026-12-30T03:46:11.4142513Z (Reading database ... 25%
+2026-12-30T03:46:11.4142654Z (Reading database ... 30%
+2026-12-30T03:46:11.4142855Z (Reading database ... 35%
+2026-12-30T03:46:11.4143750Z (Reading database ... 40%
+2026-12-30T03:46:11.4143887Z (Reading database ... 45%
+2026-12-30T03:46:11.4144022Z (Reading database ... 50%
+2026-12-30T03:46:11.4182241Z (Reading database ... 55%
+2026-12-30T03:46:11.5486659Z (Reading database ... 60%
+2026-12-30T03:46:11.7033571Z (Reading database ... 65%
+2026-12-30T03:46:11.8443393Z (Reading database ... 70%
+2026-12-30T03:46:12.0509555Z (Reading database ... 75%
+2026-12-30T03:46:12.1936899Z (Reading database ... 80%
+2026-12-30T03:46:12.3969413Z (Reading database ... 85%
+2026-12-30T03:46:12.5476497Z (Reading database ... 90%
+2026-12-30T03:46:12.7447787Z (Reading database ... 95%
+2026-12-30T03:46:12.7448095Z (Reading database ... 100%
+2026-12-30T03:46:12.7448365Z (Reading database ... 217194 files and directories currently installed.)
+2026-12-30T03:46:12.7485841Z Preparing to unpack .../pandoc-data_3.1.3-1_all.deb ...
+2026-12-30T03:46:12.7505071Z Unpacking pandoc-data (3.1.3-1) ...
+2026-12-30T03:46:12.7870963Z Selecting previously unselected package pandoc.
+2026-12-30T03:46:12.7978428Z Preparing to unpack .../pandoc_3.1.3+ds-2_amd64.deb ...
+2026-12-30T03:46:12.7984058Z Unpacking pandoc (3.1.3+ds-2) ...
+2026-12-30T03:46:14.1359827Z Setting up pandoc-data (3.1.3-1) ...
+2026-12-30T03:46:14.1379138Z Setting up pandoc (3.1.3+ds-2) ...
+2026-12-30T03:46:14.1398917Z Processing triggers for man-db (2.12.0-4build2) ...
+2026-12-30T03:46:14.1417071Z Not building database; man-db/auto-update is not 'true'.
+2026-12-30T03:46:14.6122031Z 
+2026-12-30T03:46:14.6122619Z Running kernel seems to be up-to-date.
+2026-12-30T03:46:14.6122799Z 
+2026-12-30T03:46:14.6122875Z No services need to be restarted.
+2026-12-30T03:46:14.6122990Z 
+2026-12-30T03:46:14.6123055Z No containers need to be restarted.
+2026-12-30T03:46:14.6123165Z 
+2026-12-30T03:46:14.6123249Z No user sessions are running outdated binaries.
+2026-12-30T03:46:14.6123390Z 
+2026-12-30T03:46:14.6123512Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+2026-12-30T03:46:15.5607229Z ##[end-action id=__TinyTapeout_tt-gds-action.__run_4;outcome=success;conclusion=success;duration_ms=10293]
+2026-12-30T03:46:15.5624737Z ##[start-action display=Install Typst;id=__TinyTapeout_tt-gds-action.__typst-community_setup-typst]
+2026-12-30T03:46:15.5858990Z ##[group]Run typst-community/setup-typst@v5
+2026-12-30T03:46:15.5859171Z with:
+2026-12-30T03:46:15.5859296Z   typst-version: 0.13.1
+2026-12-30T03:46:15.5859439Z   allow-prereleases: false
+2026-12-30T03:46:15.5859587Z   executable-name: typst
+2026-12-30T03:46:15.5859738Z   cache-local-packages: false
+2026-12-30T03:46:15.5861114Z   token: ***
+2026-12-30T03:46:15.5861234Z env:
+2026-12-30T03:46:15.5861388Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-30T03:46:15.5861645Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-30T03:46:15.5861894Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-30T03:46:15.5862122Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-30T03:46:15.5862357Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-30T03:46:15.5862591Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-30T03:46:15.5862782Z ##[endgroup]
+2026-12-30T03:46:15.6712542Z Fetching releases list for repository typst/typst.
+2026-12-30T03:46:16.4289627Z Resolved Typst version: 0.13.1.
+2026-12-30T03:46:16.4295283Z Downloading and caching Typst 0.13.1.
+2026-12-30T03:46:16.7742055Z [command]/usr/bin/tar xJ --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/aa3c4e61-337c-46f9-bffb-f3c2cc69cf64 -f /home/runner/work/_temp/f56d1aec-cff6-4181-b7fc-8cdf8c0dedb6
+2026-12-30T03:46:17.9598522Z Typst 0.13.1 added to cache at '/opt/hostedtoolcache/typst/0.13.1/x64'.
+2026-12-30T03:46:17.9599791Z ✅ Typst v0.13.1 installed!
+2026-12-30T03:46:17.9713862Z ##[end-action id=__TinyTapeout_tt-gds-action.__typst-community_setup-typst;outcome=success;conclusion=success;duration_ms=2408]
+2026-12-30T03:46:17.9749972Z ##[start-action display=Create PDF;id=__TinyTapeout_tt-gds-action.__run_5]
+2026-12-30T03:46:17.9778893Z ##[group]Run ./tt/tt_tool.py --create-pdf
+2026-12-30T03:46:17.9779115Z [36;1m./tt/tt_tool.py --create-pdf[0m
+2026-12-30T03:46:17.9814599Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-30T03:46:17.9814808Z env:
+2026-12-30T03:46:17.9814974Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-30T03:46:17.9815227Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-30T03:46:17.9815476Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-30T03:46:17.9815710Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-30T03:46:17.9815941Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-30T03:46:17.9816174Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-30T03:46:17.9816371Z ##[endgroup]
+2026-12-30T03:46:18.3749174Z 2026-12-30 03:46:18,374 - project    - INFO     - creating project datasheet
+2026-12-30T03:46:18.3750809Z 2026-12-30 03:46:18,374 - doc_utils  - INFO     - ['pandoc', '/home/runner/work/tickertape-sram-smoke/tickertape-sram-smoke/docs/info.md', '--shift-heading-level-by=-1', '-f', 'markdown-auto_identifiers+autolink_bare_uris-citations-definition_lists+emoji-example_lists-fancy_lists+lists_without_preceding_blankline-fenced_divs', '-t', 'typst-citations', '--wrap=preserve']
+2026-12-30T03:46:18.6561345Z 2026-12-30 03:46:18,655 - font_manager - INFO     - Failed to extract font properties from /usr/share/fonts/truetype/noto/NotoColorEmoji.ttf: Can not load face (unknown file format; error code 0x2)
+2026-12-30T03:46:18.6615299Z 2026-12-30 03:46:18,661 - font_manager - INFO     - generated new fontManager
+2026-12-30T03:46:18.6622387Z 2026-12-30 03:46:18,662 - project    - INFO     - writing datasheet to ./docs/doc.typ
+2026-12-30T03:46:18.6624407Z 2026-12-30 03:46:18,662 - doc_utils  - INFO     - ['typst', 'compile', './docs/doc.typ', 'datasheet.pdf', '--root', '.', '--font-path', './tt/docs/typst/resources/fonts']
+2026-12-30T03:46:18.6909222Z downloading @preview/tiaoma:0.3.0
+2026-12-30T03:46:19.1809461Z 450.6 KiB / 450.6 KiB (100 %) 450.6 KiB/s in 2.54 ms ETA: 0 s
+2026-12-30T03:46:19.1809795Z 
+2026-12-30T03:46:19.3004001Z ##[end-action id=__TinyTapeout_tt-gds-action.__run_5;outcome=success;conclusion=success;duration_ms=1325]
+2026-12-30T03:46:19.3033920Z ##[start-action display=Archive PDF;id=__TinyTapeout_tt-gds-action.__actions_upload-artifact]
+2026-12-30T03:46:19.3201065Z ##[group]Run actions/upload-artifact@v7
+2026-12-30T03:46:19.3201280Z with:
+2026-12-30T03:46:19.3201421Z   name: PDF
+2026-12-30T03:46:19.3201569Z   path: datasheet.pdf
+2026-12-30T03:46:19.3201733Z   if-no-files-found: warn
+2026-12-30T03:46:19.3201903Z   compression-level: 6
+2026-12-30T03:46:19.3202053Z   overwrite: false
+2026-12-30T03:46:19.3202196Z   include-hidden-files: false
+2026-12-30T03:46:19.3202353Z   archive: true
+2026-12-30T03:46:19.3202482Z env:
+2026-12-30T03:46:19.3202648Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-30T03:46:19.3202937Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-30T03:46:19.3203204Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-30T03:46:19.3203438Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-30T03:46:19.3203674Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-30T03:46:19.3203912Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-30T03:46:19.3204112Z ##[endgroup]
+2026-12-30T03:46:19.4184748Z With the provided path, there will be 1 file uploaded
+2026-12-30T03:46:19.4203981Z Artifact name is valid!
+2026-12-30T03:46:19.4206674Z Root directory input is valid!
+2026-12-30T03:46:19.7529151Z Uploading artifact: PDF.zip
+2026-12-30T03:46:19.7554177Z Beginning upload of artifact content to blob storage
+2026-12-30T03:46:20.0944691Z Uploaded bytes 45561
+2026-12-30T03:46:20.1500073Z Finished uploading artifact content to blob storage!
+2026-12-30T03:46:20.1501008Z SHA256 digest of uploaded artifact is bbceb6785cf79728728683af57e711eb450044d3e0693c1028292432436d02e4
+2026-12-30T03:46:20.1501973Z Finalizing artifact upload
+2026-12-30T03:46:20.6365781Z Artifact PDF successfully finalized. Artifact ID 18209425960
+2026-12-30T03:46:20.6366242Z Artifact PDF has been successfully uploaded! Final size is 45561 bytes. Artifact ID is 18209425960
+2026-12-30T03:46:20.6369544Z Artifact download URL: https://github.com/215philadphia/tickertape-sram-smoke/actions/runs/52673553585/artifacts/18209425960
+2026-12-30T03:46:20.6471500Z ##[end-action id=__TinyTapeout_tt-gds-action.__actions_upload-artifact;outcome=success;conclusion=success;duration_ms=1343]

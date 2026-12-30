@@ -1,0 +1,123 @@
+Artifact: GDS_logs
+Original path: runs/wokwi/58-openroad-stapostpnr/nom_typ_1p20V_25C/checks.rpt
+
+
+===========================================================================
+report_checks -unconstrained
+===========================================================================
+======================= nom_typ_1p20V_25C Corner ===================================
+
+Startpoint: ui_in[4] (input port clocked by clk)
+Endpoint: uo_out[5] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (propagated)
+                                  4.000000    4.000000 ^ input external delay
+     1    0.027483    0.042208    0.025308    4.025308 ^ ui_in[4] (in)
+                                                         ui_in[4] (net)
+                      0.042544    0.000000    4.025308 ^ _5707_/A (sg13cmos5l_buf_1)
+     6    0.041090    0.172833    0.180787    4.206095 ^ _5707_/X (sg13cmos5l_buf_1)
+                                                         _0729_ (net)
+                      0.173015    0.004841    4.210937 ^ _5718_/A (sg13cmos5l_buf_1)
+     3    0.072797    0.299014    0.319740    4.530677 ^ _5718_/X (sg13cmos5l_buf_1)
+                                                         _0730_ (net)
+                      0.299017    0.000794    4.531471 ^ _5003_/A0 (sg13cmos5l_mux4_1)
+     1    0.004697    0.046105    0.259133    4.790604 ^ _5003_/X (sg13cmos5l_mux4_1)
+                                                         _1843_ (net)
+                      0.046105    0.000368    4.790972 ^ _5010_/A0 (sg13cmos5l_mux4_1)
+     2    0.015080    0.081436    0.208785    4.999757 ^ _5010_/X (sg13cmos5l_mux4_1)
+                                                         _1848_ (net)
+                      0.081439    0.000628    5.000386 ^ _5011_/A1 (sg13cmos5l_mux2_1)
+     1    0.004043    0.037285    0.116092    5.116477 ^ _5011_/X (sg13cmos5l_mux2_1)
+                                                         _1849_ (net)
+                      0.037285    0.000171    5.116648 ^ _5012_/B (sg13cmos5l_nand2_1)
+     1    0.003812    0.043466    0.055605    5.172254 v _5012_/Y (sg13cmos5l_nand2_1)
+                                                         _1850_ (net)
+                      0.043466    0.000162    5.172416 v _5013_/B1 (sg13cmos5l_o21ai_1)
+     1    0.038804    0.401617    0.173822    5.346237 ^ _5013_/Y (sg13cmos5l_o21ai_1)
+                                                         uo_out[5] (net)
+                      0.401807    0.007605    5.353843 ^ uo_out[5] (out)
+                                              5.353843   data arrival time
+
+                                 20.000000   20.000000   clock clk (rise edge)
+                                  0.000000   20.000000   clock network delay (propagated)
+                                 -0.250000   19.750002   clock uncertainty
+                                  0.000000   19.750002   clock reconvergence pessimism
+                                 -4.000000   15.750001   output external delay
+                                             15.750001   data required time
+---------------------------------------------------------------------------------------------
+                                             15.750001   data required time
+                                             -5.353843   data arrival time
+---------------------------------------------------------------------------------------------
+                                             10.396158   slack (MET)
+
+
+
+
+===========================================================================
+report_checks --slack_max -0.01
+============================================================================
+======================= nom_typ_1p20V_25C Corner ===================================
+
+No paths found.
+
+
+===========================================================================
+ report_check_types -max_slew -max_cap -max_fanout -violators
+============================================================================
+======================= nom_typ_1p20V_25C Corner ===================================
+
+max slew
+
+Pin                                        Limit        Slew       Slack
+------------------------------------------------------------------------
+sram1/A_WEN                             0.476000    0.666864   -0.190864 (VIOLATED)
+sram1/A_MEN                             0.476000    0.609026   -0.133026 (VIOLATED)
+sram0/A_DIN[2]                          0.476000    0.549784   -0.073784 (VIOLATED)
+sram0/A_DIN[3]                          0.476000    0.481053   -0.005053 (VIOLATED)
+sram0/A_WEN                             0.476000    0.476117   -0.000117 (VIOLATED)
+
+max fanout
+
+Pin                                   Limit Fanout  Slack
+---------------------------------------------------------
+clkbuf_0_clk_regs/X                       8     16     -8 (VIOLATED)
+_6951_/X                                  8      9        (VIOLATED)
+fanout194/X                               8      9        (VIOLATED)
+fanout255/X                               8      9        (VIOLATED)
+fanout72/X                                8      9        (VIOLATED)
+max_cap172/X                              8      9        (VIOLATED)
+
+
+
+===========================================================================
+report_parasitic_annotation -report_unannotated
+============================================================================
+Found 12 unannotated drivers.
+ ena
+ clkload0/X
+ clkload1/X
+ clkload10/X
+ clkload2/X
+ clkload3/X
+ clkload4/X
+ clkload5/X
+ clkload6/X
+ clkload7/X
+ clkload8/X
+ clkload9/X
+Found 0 partially unannotated drivers.
+
+===========================================================================
+max slew violation count 5
+max fanout violation count 6
+max cap violation count 0
+============================================================================
+
+===========================================================================
+check_setup -verbose -unconstrained_endpoints -multiple_clock -no_clock -no_input_delay -loops -generated_clocks
+===========================================================================
