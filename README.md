@@ -152,8 +152,8 @@ program; the whole suite takes about a minute.
 
 ## Signoff status
 
-From [gds run #@@RUN@@](https://github.com/215philadphia/tickertape-sram-smoke/actions/runs/@@RUNID@@) on `main`,
-commit `@@SHA@@`, built by Tiny Tapeout's `tt-gds-action@ttihp27a` (LibreLane 3.1.0); reports are on the
+From [gds run #132](https://github.com/215philadphia/tickertape-sram-smoke/actions/runs/52662518572) on `main`,
+commit `95a33f6`, built by Tiny Tapeout's `tt-gds-action@ttihp27a` (LibreLane 3.1.0); reports are on the
 `@@RESBRANCH@@` branch published by the collector. That commit is the last one to change the RTL tests, the
 flow inputs or the flow configuration; later commits change only documentation.
 
