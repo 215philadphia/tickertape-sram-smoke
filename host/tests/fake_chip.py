@@ -3,8 +3,8 @@ need no simulator. It encodes our reading of the protocol; it is NOT evidence ab
 which runs the real RTL, is the authority). Used to test the effect layer, the board adapter and the loader's error
 paths quickly, and to run without Icarus.
 
-Implements WRITE_REG/READ_REG (regs 0..0x27), WRITE_TABLE/READ_TABLE, TX_PUSH, CTRL, READ_SCR; STATUS = RUN|DONE bits
-and FIFO level from pushes. `corrupt_table_row` makes one table word read back wrong (a stuck SRAM bit).
+Implements WRITE_REG/READ_REG (regs 0..0x27, 8 bits each), WRITE_TABLE/READ_TABLE, TX_PUSH and CTRL; STATUS holds
+only the RUN bit and the FIFO level from pushes. READ_SCR and the DONE, FLAG and RX flags are not modelled. `corrupt_table_row` makes one table word read back wrong (a stuck SRAM bit).
 """
 
 

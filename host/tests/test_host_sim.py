@@ -61,7 +61,7 @@ async def test_registers_match_reference(dut):
 @cocotb.test(timeout_time=30, timeout_unit="ms")   # sim time: a hung host loop fails instead of stalling
 async def test_loader_equals_reference_load(dut):
     """loader.load leaves the chip in exactly the state test_programs.load does: table and registers, read via the
-    reference Host, for every program with its simulation config."""
+    reference Host, for four programs (one per kind of configuration) with their simulation configs."""
     ref, io = await setup(dut)
     cases = [(0, "uart_tx_dsl", "uart_tx_dsl"), (1, "uart_rx_dsl", "uart_rx_dsl"), (0, "i2c_wr_dsl", "i2c_wr_dsl"),
              (1, "nt_trader_dsl", "nt_trader_dsl")]

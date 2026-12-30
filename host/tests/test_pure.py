@@ -127,6 +127,22 @@ class BoardAdapter(unittest.TestCase):
         io.do((spi.UIO_IN, 0x01, 0x01))
         self.assertEqual((tt.uio_oe_pico.value, tt.uio_in.value), (1, 1))
 
+    def test_every_board_config_loads(self):
+        # each example's board configuration must survive the loader's register read-back (8-bit registers)
+        for name, conf in (("uart_tx_dsl", programs.UART_TX_BOARD), ("i2c_wr_dsl", programs.I2C_BOARD),
+                           ("uart_rx_dsl", programs.NANO_RX_BOARD), ("nt_trader_dsl", programs.NANO_TRADER_BOARD),
+                           ("uart_rx_dsl", programs.UART_RX_BOARD), ("spi_tx_dsl", programs.SPI_TX_BOARD),
+                           ("ps2_rx_dsl", programs.PS2_BOARD), ("spi_tgt_dsl", programs.SPI_TGT_BOARD)):
+            runner.run(loader.load(0, TABLES[name], conf, name), FakeIO(FakeChip()))
+
+    def test_spi_half_period_follows_chip_clock(self):
+        # 7 chip cycles per SPI half period, rounded up to whole microseconds
+        self.assertEqual(board.half_period_us(50000000), 1)
+        self.assertEqual(board.half_period_us(1000000), 7)
+        self.assertEqual(board.half_period_us(100000), 70)
+        self.assertEqual(board.BoardIO(FakeTT(FakeChip()), 100000).half_period_us, 70)
+        self.assertEqual(board.BoardIO(FakeTT(FakeChip()), 100000, half_period=5).half_period_us, 5)
+
 
 if __name__ == "__main__":
     unittest.main()

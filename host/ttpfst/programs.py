@@ -30,10 +30,11 @@ SIM["uart_rx_core1"] = dict(p=1, out_init=0, pinmode=0, inmap01=0x10 | (UIO | 4)
 UART_TX_BOARD = dict(p=11, out_init=1, pinmode=0b01)
 # I2C at 50 MHz: P = 1 gives the fast-mode 400 kHz SCL stated in docs/toolchain.md (not measured here).
 I2C_BOARD = dict(p=1, out_init=0b11, pinmode=0b1010, inmap01=(UIO | 1) << 4 | (UIO | 0), done_state="DONE")
-# Nano-Tick at 10 MHz: RX P = 26 gives 1040 cycles = 9615 baud; the trader runs at P = 256 so a MicroPython host
-# polling the UART line can keep up. The comparator threshold is per demo.
+# Nano-Tick at 10 MHz: RX P = 26 gives 1040 cycles = 9615 baud; the trader runs at P = 256 (written as 0: the P
+# register is 8 bits and 0 means 256) so a MicroPython host polling the SPI lines can keep up. The comparator
+# threshold is per demo.
 NANO_RX_BOARD = dict(p=26, out_init=0, pinmode=0, inmap01=0x10 | (UIO | 0))
-NANO_TRADER_BOARD = dict(p=256, out_init=0b100, pinmode=0b010101)
+NANO_TRADER_BOARD = dict(p=0, out_init=0b100, pinmode=0b010101)    # P = 0 means 256
 
 
 # UART RX, SPI TX and PS/2 at slow chip clocks the RP can drive or watch (see each example for the clock).

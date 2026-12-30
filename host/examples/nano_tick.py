@@ -1,12 +1,12 @@
-"""Nano-Tick, both cores, no host in the loop once started.
+"""Nano-Tick, both cores: the decision to send an order is made on the chip, with no host in that path.
 
 Core 0 (uart_rx_dsl) receives one-byte prices on uio[0]; the comparator flags price < THRESH; core 1
-(nt_trader_dsl) answers each downward crossing with a 3-byte SPI order on uio[7:4] (SPI CS uio[6], SCK uio[5],
+(nt_trader_dsl) answers each downward crossing with a 3-byte SPI order on uio[6:4] (SPI CS uio[6], SCK uio[5],
 MOSI uio[4]). The host only (a) re-arms core 1's TX FIFO with the order text after each order and (b) here also
 plays the exchange: the RP drives the price line on uio[0] itself (no wiring needed) and polls uio[6:4] to
 decode the orders.
 
-Board: 10 MHz chip clock, RX P = 26 (9615 baud), trader P = 256 so MicroPython polling keeps up. UNVERIFIED on
+Board: 10 MHz chip clock, RX P = 26 (9615 baud), trader P = 256 (register value 0) so MicroPython polling keeps up. UNVERIFIED on
 hardware: whether polling is fast enough at this P is a measurement still to be made.
 """
 from ttpfst import driver, loader, programs, spi
