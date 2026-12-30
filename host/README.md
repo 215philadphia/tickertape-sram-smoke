@@ -37,7 +37,9 @@ effects against the RTL. Effects are listed in `ttpfst/spi.py`. The code avoids 
 - Commands: `0x01` WRITE_REG, `0x02` READ_REG, `0x10+c` WRITE_TABLE, `0x20+c` READ_TABLE, `0x30+c` TX_PUSH,
   `0x40+c` CTRL (bit 0 RUN, bit 1 RESTART), `0x50+c` READ_SCR. Responses arrive from the third byte of a frame.
 - Tables load only while the core is stopped. `loader.load` stops the core first.
-- CS_n must stay high at least 8 chip cycles between frames; `spi.py` holds it 2 SPI half periods.
+- CS_n is held high for 2 SPI half periods between frames (14 chip cycles on the board), more than the 8 cycles the
+  RTL tests' reference host uses. Each SPI half period is 7 chip cycles, as in that reference host: the chip samples
+  the host pins through 2-flop synchronizers. `board.py` derives the delay from the chip clock.
 - The 3-byte TX FIFO overflows if you push a 4th byte; check `tx_room` first.
 
 ## Board setup
@@ -101,9 +103,11 @@ the start (RESTART flushes the FIFO).
 | `spi_tx` | 1 MHz | P = 4 | each pushed byte appears as one mode 0 frame (SCK rate not measured) |
 | `spi_target` | 1 MHz | P = 1, half period 100 cycles | the pushed reply bytes come back on MISO and each MOSI byte is read with `READ_SCR` |
 | `ps2_rx` | 100 kHz | P = 1 | good frames received; bad parity or stop bit saves nothing and raises `FLAG` |
-| `nano_tick` | 10 MHz | RX P = 26, trader P = 256 | prices 120, 90, 80, 130, 99, 150, 100, 60, 101 with threshold 100 give 3 orders `BUY` |
+| `nano_tick` | 10 MHz | RX P = 26, trader P = 256 (register value 0) | prices 120, 90, 80, 130, 99, 150, 100, 60, 101 with threshold 100 give 3 orders `BUY` |
 
-Not covered: the half-duplex UART (`hd_uart_dsl`) has no host example or board configuration; it needs a reactive far end on one wire (see `test_compiled_half_duplex`).
+Not covered: the host has examples for 7 of the 25 compiled programs (8 configurations). The others (half-duplex UART,
+JTAG, SWD, I2C target, the standard-rate and SPI-mode variants, and the Ethernet programs) are run on the chip RTL by
+`test/test_programs.py`, `test/test_ethernet.py` and `test/test_mii.py`, but have no board configuration here.
 
 ## Adding a program
 
@@ -126,13 +130,13 @@ make -B            # host software against the chip RTL (cocotb + Icarus)
 ./mutate.sh        # plants bugs in a copy of the library; every one must make a test fail
 ```
 
-CI runs all three on every push (`.github/workflows/host.yaml`). Results of the last local run are in the pull
-request description. What each level does and does not show:
+CI runs all three on every push (`.github/workflows/host.yaml`); its results are on each run's page. What each level
+does and does not show:
 
 | Level | Shows | Does not show |
 |---|---|---|
-| `make -B` (RTL) | The host's bytes are accepted by the chip RTL; tables and registers read back through the independent reference `Host` (so a symmetric byte-order bug cannot hide); UART TX, I2C write and Nano-Tick behave as in `test_programs.py` | Anything about real clocks, MicroPython speed or the board |
-| `make pure` | The effect layer and the board adapter drive the documented pins in the documented order against a model of *our reading* of the protocol | That the RTL or the SDK agrees (the model is not evidence about either) |
+| `make -B` (RTL) | The host's bytes are accepted by the chip RTL; tables and registers read back through the independent reference `Host` (so a symmetric byte-order bug cannot hide); UART TX and RX, SPI TX, the SPI target at four SCK rates, I2C write, PS/2 (good and bad frames) and Nano-Tick behave as in `test_programs.py`; `start()` clears DONE and flushes the FIFO | Anything about real clocks, MicroPython speed or the board |
+| `make pure` | The effect layer and the board adapter drive the documented pins in the documented order against a model of *our reading* of the protocol; every example's board configuration survives the loader's register read-back; the SPI delay follows the chip clock | That the RTL or the SDK agrees (the model is not evidence about either) |
 | `mutate.sh` | The tests are able to fail on the planted faults listed in the script | That no other bug exists |
 | `restart_semantics` test | `start()` clears DONE and flushes the TX FIFO of a core that already ran (closes the gap `mutate.sh` found in the first version) | |
 | Hardware | Not done | Everything marked unverified above |
