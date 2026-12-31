@@ -1,0 +1,126 @@
+Artifact: GDS_logs
+Original path: runs/wokwi/58-openroad-stapostpnr/nom_slow_1p08V_125C/checks.rpt
+
+
+===========================================================================
+report_checks -unconstrained
+===========================================================================
+======================= nom_slow_1p08V_125C Corner ===================================
+
+Startpoint: ui_in[4] (input port clocked by clk)
+Endpoint: uo_out[5] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (propagated)
+                                  4.000000    4.000000 ^ input external delay
+     1    0.027322    0.066110    0.038277    4.038277 ^ ui_in[4] (in)
+                                                         ui_in[4] (net)
+                      0.066323    0.000000    4.038277 ^ _5707_/A (sg13cmos5l_buf_1)
+     6    0.039813    0.258217    0.284393    4.322670 ^ _5707_/X (sg13cmos5l_buf_1)
+                                                         _0729_ (net)
+                      0.258329    0.004690    4.327360 ^ _5718_/A (sg13cmos5l_buf_1)
+     3    0.072236    0.460864    0.506625    4.833984 ^ _5718_/X (sg13cmos5l_buf_1)
+                                                         _0730_ (net)
+                      0.460866    0.000771    4.834756 ^ _5003_/A0 (sg13cmos5l_mux4_1)
+     1    0.004474    0.070634    0.431888    5.266644 ^ _5003_/X (sg13cmos5l_mux4_1)
+                                                         _1843_ (net)
+                      0.070634    0.000348    5.266992 ^ _5010_/A0 (sg13cmos5l_mux4_1)
+     2    0.014653    0.123537    0.336743    5.603735 ^ _5010_/X (sg13cmos5l_mux4_1)
+                                                         _1848_ (net)
+                      0.123538    0.000605    5.604340 ^ _5011_/A1 (sg13cmos5l_mux2_1)
+     1    0.003834    0.049493    0.194428    5.798769 ^ _5011_/X (sg13cmos5l_mux2_1)
+                                                         _1849_ (net)
+                      0.049493    0.000161    5.798930 ^ _5012_/B (sg13cmos5l_nand2_1)
+     1    0.003590    0.068204    0.087028    5.885957 v _5012_/Y (sg13cmos5l_nand2_1)
+                                                         _1850_ (net)
+                      0.068204    0.000152    5.886109 v _5013_/B1 (sg13cmos5l_o21ai_1)
+     1    0.038804    0.614154    0.270310    6.156419 ^ _5013_/Y (sg13cmos5l_o21ai_1)
+                                                         uo_out[5] (net)
+                      0.614278    0.007611    6.164030 ^ uo_out[5] (out)
+                                              6.164030   data arrival time
+
+                                 20.000000   20.000000   clock clk (rise edge)
+                                  0.000000   20.000000   clock network delay (propagated)
+                                 -0.250000   19.750002   clock uncertainty
+                                  0.000000   19.750002   clock reconvergence pessimism
+                                 -4.000000   15.750001   output external delay
+                                             15.750001   data required time
+---------------------------------------------------------------------------------------------
+                                             15.750001   data required time
+                                             -6.164030   data arrival time
+---------------------------------------------------------------------------------------------
+                                              9.585972   slack (MET)
+
+
+
+
+===========================================================================
+report_checks --slack_max -0.01
+============================================================================
+======================= nom_slow_1p08V_125C Corner ===================================
+
+No paths found.
+
+
+===========================================================================
+ report_check_types -max_slew -max_cap -max_fanout -violators
+============================================================================
+======================= nom_slow_1p08V_125C Corner ===================================
+
+max slew
+
+Pin                                        Limit        Slew       Slack
+------------------------------------------------------------------------
+sram1/A_WEN                             0.595200    1.034863   -0.439663 (VIOLATED)
+sram1/A_MEN                             0.595200    0.942255   -0.347055 (VIOLATED)
+sram0/A_WEN                             0.595200    0.740979   -0.145779 (VIOLATED)
+sram0/A_DIN[2]                          0.595200    0.696008   -0.100808 (VIOLATED)
+sram0/A_DIN[3]                          0.595200    0.655543   -0.060343 (VIOLATED)
+sram0/A_MEN                             0.595200    0.644613   -0.049413 (VIOLATED)
+sram1/A_DIN[2]                          0.595200    0.630494   -0.035294 (VIOLATED)
+sram1/A_DIN[3]                          0.595200    0.609564   -0.014364 (VIOLATED)
+
+max fanout
+
+Pin                                   Limit Fanout  Slack
+---------------------------------------------------------
+clkbuf_0_clk_regs/X                       8     16     -8 (VIOLATED)
+_6951_/X                                  8      9        (VIOLATED)
+fanout194/X                               8      9        (VIOLATED)
+fanout255/X                               8      9        (VIOLATED)
+fanout72/X                                8      9        (VIOLATED)
+max_cap172/X                              8      9        (VIOLATED)
+
+
+
+===========================================================================
+report_parasitic_annotation -report_unannotated
+============================================================================
+Found 12 unannotated drivers.
+ ena
+ clkload0/X
+ clkload1/X
+ clkload10/X
+ clkload2/X
+ clkload3/X
+ clkload4/X
+ clkload5/X
+ clkload6/X
+ clkload7/X
+ clkload8/X
+ clkload9/X
+Found 0 partially unannotated drivers.
+
+===========================================================================
+max slew violation count 8
+max fanout violation count 6
+max cap violation count 0
+============================================================================
+
+===========================================================================
+check_setup -verbose -unconstrained_endpoints -multiple_clock -no_clock -no_input_delay -loops -generated_clocks
+===========================================================================
