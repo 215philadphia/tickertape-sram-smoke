@@ -200,6 +200,25 @@ is documented in [architecture.md](architecture.md#host-interface). They found o
 from an empty FIFO returns the byte last loaded, not 0 (it is 0 only when the FIFO was emptied by reset or RESTART,
 which zero the TX data register).
 
+## Auditing the tests themselves
+
+Planted bugs show that a check *can* fail; they do not show that every check in the suite *does* what it claims. So
+on 29 December 2026 every file in the repository was read line by line against the RTL and the documentation,
+looking for checks that pass whatever the design does and for things nothing checked. It found five such problems.
+Each was fixed, and each fix was shown to fail on the fault it guards against before it was counted:
+
+| Check | What was wrong | Now |
+|---|---|---|
+| Model: wrong reset select must lose sync | Its decoder used a bit period divided by `P`, so decoding failed with or without the bug, and a failed decode counted as a pass | Decodes in real cycles, and first requires the correct reset select to decode the byte (a control for the control) |
+| Ethernet: link pulse 250 ns wide, and a burst of pulses | A 12 ms recording of a 16 ms pulse train always reports "only 1 pulse", so the assertion passed even for a correct table | Each bug must produce its own violation, and the correct tables, recorded the same way, must produce none |
+| Stress: table writes while a core runs | Most random writes landed outside the running program, and the transmitter was not checked afterwards | Every write lands in the program, and the transmitter must still send correct frames; fails on an RTL that accepts the writes |
+| Host: every board configuration loads | Not tested: the Nano-Tick board configuration set `P` = 256, which the 8-bit register stores as 0, so it could not load | A test loads every board configuration through the loader's read-back; it fails on the old value |
+| Compiler: one must-reject control per static check | Six checks had no control (duplicate state, undeclared start or terminal, two inputs needing one slot, `out` and `osel` out of range) | Each now has one, rejected for the right reason |
+
+It also found one check that never ran: the I2C bus-free time on the chip, because each program makes a single
+transaction. That one is not fixed but stated: the I2C row above lists exactly the minimums the test checks. The
+audit, with AI assistance, is recorded in [ai-use.md](ai-use.md).
+
 ## Known gaps
 
 - The OCaml model has the `dir` register but not the pin modes that consume it, nor `DONE`, `FLAG`,
