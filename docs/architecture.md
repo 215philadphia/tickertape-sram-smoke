@@ -11,23 +11,7 @@ design was developed from (v0.3, a "v1 timing" amendment and v1.1). Those are no
 numbers are not used anywhere else; where this page or the RTL differs from them, this page and the RTL are
 authoritative.
 
-```
-             ui_in / uio_in (24 pins)                                  uo_out / uio_out
-                    |                                                        ^
-       +------------+------------+                                           |
-       | INMAP: 4 inputs per core |-------------------------+                |
-       +------------+------------+                          |                |
-                    v                                       v                |
-   +-------------------------------+        +-------------------------------+|
-   | core 0                        |        | core 1                        ||
-   |  256x32 SRAM = table          |  SCR0  |  256x32 SRAM = table          ||
-   |  SR, OBIT, CNT, TX FIFO, SCR  |--CMP-->|  SR, OBIT, CNT, TX FIFO, SCR  ||
-   +---------------+---------------+        +---------------+---------------+|
-                   | out[3:0], dir[3:0]                     |                |
-                   +------------------+---------------------+                |
-                                      v                                      |
-                    OUTMAP / PINMODE (uio) and UOMAP (uo, with pass-through) +
-```
+[![Architecture: host, host SPI port, two cores with their tables in SRAM, the comparator between them, the pin maps, and the 32-bit row format.](images/architecture.svg)](images/architecture.svg)
 
 ## The core: a table-driven state machine
 
@@ -99,6 +83,14 @@ a row with `out[3] = 1` sets `FLAG`. Both can raise the IRQ pin.
 `CMP = VALID0 & (SCR0 < THRESH)`, registered every cycle. Core 0 saves a byte (for example a received
 price); core 1 branches on `CMP` through slot B. `VALID` is set by core 0's first `SAVE`, so core 1 cannot
 act on a reset value. The two cores react to each other with no host involvement.
+
+With core 1's prescaler at 1, the first pin changes exactly 3 clock cycles after the byte is saved (60 ns at 50 MHz):
+`CMP` rises after one cycle, core 1's next row takes effect after two, and its registered outputs follow after three. For
+a larger `P` the wait row can end up to `P` - 1 cycles later, so the reaction takes 3 to `P` + 2 cycles. The diagram is
+drawn from a simulation of the RTL by [`diagrams/nano_tick_timing.py`](diagrams/README.md), which checks these numbers
+before it draws (the tests use `P` = 2, and the demo-board example a much slower `P` = 256 at 10 MHz).
+
+[![Nano-Tick timing: a price arrives over UART, the comparator rises one cycle after it is saved, core 1 acts one cycle later, and chip select falls one cycle after that. The 3-byte order then takes 49 cycles.](images/nano-tick-timing.svg)](images/nano-tick-timing.svg)
 
 ## Pins
 

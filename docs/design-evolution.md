@@ -84,7 +84,8 @@ The pitch described the comparator firing an asynchronous interrupt to wake core
 registered bit sampled like any other branch input. Our reading: an asynchronous signal entering a
 synchronous state machine invites metastability, and a registered bit keeps every reaction exactly
 repeatable, which is the "zero jitter" the pitch promised. The cost is a few clock cycles of latency
-(tens of nanoseconds at 50 MHz).
+(3 cycles, 60 ns at 50 MHz, from saved byte to first pin change at `P` = 1;
+[architecture.md](architecture.md#linking-the-cores-the-comparator)).
 
 ### Area: 6x4 tiles became 8x4
 

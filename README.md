@@ -10,6 +10,8 @@ A host loads tables and configuration over an SPI port.
 
 ## At a glance
 
+[![Architecture: a host loads tables over SPI into two cores. Each core reads its next row from SRAM using the next state and two input bits, and a comparator lets core 1 react to the byte core 0 saved.](docs/images/architecture.svg)](docs/images/architecture.svg)
+
 **A protocol is data, not hardware.** Each core is a state machine whose whole program is one 256-word
 table in SRAM: every row picks the next state from two input bits, sets four pins, waits an exact number of
 cycles and does one datapath operation. New protocols are new tables, loaded after fabrication.
@@ -38,7 +40,9 @@ at gate level after place and route):
 
 - **Exact timing for free:** a row lasts P x (1 + wait) cycles with no fetch or decode overhead, because the
   SRAM's output register *is* the state register and the next row is read during the current one.
-- **Cores that react to each other:** core 0's last received byte feeds a comparator that core 1 branches on.
+- **Cores that react to each other:** core 0's last received byte feeds a comparator that core 1 branches on
+  ([cycle by cycle](docs/architecture.md#linking-the-cores-the-comparator): as few as 3 clock cycles from
+  the saved byte to the first pin change).
 - **Bump in the wire:** any output can forward an input pin, directly or synchronized, while a core parses it.
 - **Bus turnaround in the program:** pins in PINMODE 3 drive only in rows whose `dir` bits say so.
 
@@ -108,7 +112,7 @@ The pinout is in [`info.yaml`](info.yaml).
 | `study/` | Version-2 Ethernet transmit sketch for an area estimate. A study, not part of the chip |
 | `model/` | OCaml golden model and PFST compiler, see [`model/README.md`](model/README.md) |
 | `host/` | Demo-board host software (MicroPython): loader, examples and simulation tests, see [`host/README.md`](host/README.md) |
-| `docs/` | Datasheet text (`info.md`) and the documents listed above |
+| `docs/` | Datasheet text (`info.md`), the documents listed above, the diagrams (`images/`) and the scripts that draw them ([`diagrams/`](docs/diagrams/README.md)) |
 | `.github/workflows/` | CI: `gds` (Tiny Tapeout flow, precheck, gate-level test), `test`, `model`, `formal`, `host`, `fpga`, `docs`, and `collect-results`, which publishes each commit's reports to a `results-<sha>-<run>` branch |
 
 ## Running the tests
@@ -157,9 +161,11 @@ commit `95a33f6`, built by Tiny Tapeout's `tt-gds-action@ttihp27a` (LibreLane 3.
 `results-95a33f6-52669115582` branch published by the collector. That commit is the last one to change the RTL tests, the
 flow inputs or the flow configuration; later commits change only documentation.
 
+[![Floorplan to scale: two SRAM macros side by side near the centre, and all 43 signal pins at the left end of the top edge.](docs/images/floorplan.svg)](docs/images/floorplan.svg)
+
 | Check | Result |
 |---|---|
-| `gds` job | Pass. Die 1724.16 x 710.64 um (8x4), core area 1.208 mm², utilization 15.7% (standard cells 8.2%) |
+| `gds` job | Pass. Die 1724.16 x 710.64 um (8x4), core area 1.208 mm², utilization 15.7%: SRAM macros 8.2% of the core, standard cells 7.5% (the flow reports the standard cells as 8.2% because it leaves out the area under the macros) |
 | Setup | Met at every corner. Worst slack 9.59 ns (register to register), which bounds the `A_DOUT -> A_ADDR` loop |
 | Hold | Met. Worst slack 0.088 ns |
 | KLayout DRC | Clean (precheck: SG13CMOS5L DRC, pin labels, zero area) |
