@@ -79,6 +79,6 @@ before deployment.
 ## What Nano-Tick is, and is not
 
 Nano-Tick demonstrates two engines on one chip reacting to each other deterministically with no host in
-the decision (the host only refills the order bytes): a received price below a threshold produces exactly one 3-byte SPI message per crossing. It is
+the decision (the host only refills the order bytes; [cycle by cycle](architecture.md#linking-the-cores-the-comparator)): a received price below a threshold produces exactly one 3-byte SPI message per crossing. It is
 not an autonomous trading system: it has no order book or risk controls, and its feed is UART, not a
 market-data network. Sending real orders without pre-trade risk checks would not be permitted.
